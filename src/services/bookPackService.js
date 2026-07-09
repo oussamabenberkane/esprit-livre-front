@@ -50,13 +50,14 @@ export const getAllBookPacks = async (params = {}) => {
 
     // Add author filter(s) - support both single value and array
     if (params.author) {
-      if (Array.isArray(params.author)) {
-        params.author.forEach(authorId => {
+      const authors = Array.isArray(params.author) ? params.author : [params.author];
+      authors.forEach(author => {
+        // Ensure we're appending the ID as a string, not an object
+        const authorId = typeof author === 'object' ? author?.id : author;
+        if (authorId) {
           queryParams.append('author', authorId.toString());
-        });
-      } else {
-        queryParams.append('author', params.author.toString());
-      }
+        }
+      });
     }
 
     // Add language filter(s) - support both single value and array

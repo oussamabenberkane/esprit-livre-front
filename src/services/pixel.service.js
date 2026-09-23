@@ -258,17 +258,37 @@ export const trackContact = () => {
   relay('contact', { eventId, eventSourceUrl: window.location.href });
 };
 
-// Re-calls fbq('init') with hashed PII for advanced matching, and keeps the same
-// hashes in the relay identity so CAPI events carry them too.
-// Safe to call multiple times; Meta Pixel merges the user data.
+// Re-calls fbq('init') with raw (unhashed) PII for advanced matching — Meta's
+// fbevents.js SHA-256 hashes em/ph/fn/ln client-side before sending. The same
+// values are hashed here for the relay identity so CAPI events carry matching
+// hashes, but the raw values never leave this function's fbq call.
+// Safe to call multiple times; Meta Pixel merges the user data. Omit fields
+// that are unknown (empty/null) instead of passing empty strings.
 export const setPixelUserData = async ({ email, phone, firstName, lastName } = {}) => {
   if (!window.fbq || !PIXEL_ID) return;
-  const ud = {};
-  if (email?.trim()) ud.em = await sha256(email.trim().toLowerCase());
-  if (phone?.trim()) ud.ph = await sha256(normalizePhone(phone));
-  if (firstName?.trim()) ud.fn = await sha256(firstName.trim().toLowerCase());
-  if (lastName?.trim()) ud.ln = await sha256(lastName.trim().toLowerCase());
-  if (Object.keys(ud).length === 0) return;
-  Object.assign(identity, ud);
-  window.fbq('init', PIXEL_ID, ud);
+  const pixelUserData = {};
+  const relayIdentity = {};
+  if (email?.trim()) {
+    const em = email.trim().toLowerCase();
+    pixelUserData.em = em;
+    relayIdentity.em = await sha256(em);
+  }
+  if (phone?.trim()) {
+    const ph = normalizePhone(phone);
+    pixelUserData.ph = ph;
+    relayIdentity.ph = await sha256(ph);
+  }
+  if (firstName?.trim()) {
+    const fn = firstName.trim().toLowerCase();
+    pixelUserData.fn = fn;
+    relayIdentity.fn = await sha256(fn);
+  }
+  if (lastName?.trim()) {
+    const ln = lastName.trim().toLowerCase();
+    pixelUserData.ln = ln;
+    relayIdentity.ln = await sha256(ln);
+  }
+  if (Object.keys(pixelUserData).length === 0) return;
+  Object.assign(identity, relayIdentity);
+  window.fbq('init', PIXEL_ID, pixelUserData);
 };

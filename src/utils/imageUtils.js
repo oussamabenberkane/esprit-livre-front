@@ -1,5 +1,10 @@
 import { API_BASE_URL } from '../services/apiConfig';
 
+// A per-app-load URL version bypasses responses cached by older releases.
+// The API also sends no-store for these mutable image endpoints going forward.
+const imageRequestVersion = Date.now();
+const versionedImageUrl = (path) => `${API_BASE_URL}${path}?t=${imageRequestVersion}`;
+
 /**
  * Get the full URL for a book cover image
  * @param {number|string} bookId - The book ID
@@ -9,7 +14,7 @@ export const getBookCoverUrl = (bookId) => {
   if (!bookId) {
     return null;
   }
-  return `${API_BASE_URL}/api/books/${bookId}/cover`;
+  return versionedImageUrl(`/api/books/${bookId}/cover`);
 };
 
 /**
@@ -21,7 +26,7 @@ export const getAuthorPictureUrl = (authorId) => {
   if (!authorId) {
     return null;
   }
-  return `${API_BASE_URL}/api/authors/${authorId}/picture`;
+  return versionedImageUrl(`/api/authors/${authorId}/picture`);
 };
 
 /**
@@ -33,5 +38,5 @@ export const getCategoryImageUrl = (tagId) => {
   if (!tagId) {
     return null;
   }
-  return `${API_BASE_URL}/api/tags/${tagId}/image`;
+  return versionedImageUrl(`/api/tags/${tagId}/image`);
 };

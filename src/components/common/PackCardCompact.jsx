@@ -41,6 +41,8 @@ const PackCardCompact = ({
                             key={i}
                             src={book.coverImage || getBookCoverUrl(book.id)}
                             alt={book.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                         />
                     ))}
@@ -55,6 +57,8 @@ const PackCardCompact = ({
                         key={i}
                         src={book.coverImage || getBookCoverUrl(book.id)}
                         alt={book.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                     />
                 ))}

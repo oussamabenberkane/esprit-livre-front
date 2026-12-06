@@ -23,6 +23,30 @@ import { trackViewContent, trackAddToCart, trackCardAddToCart } from '../service
 const OTHER_PACKS_COUNT = 12;
 const OTHER_BOOKS_COUNT = 12;
 
+// The rows below the pack wait for its covers (or this long at most), so they don't compete for bandwidth
+const ROWS_WAIT_MAX_MS = 4000;
+
+// Resolves once every image has loaded or failed, or after maxMs
+const waitForImages = (urls, maxMs) =>
+    new Promise((resolve) => {
+        let left = urls.length;
+        if (!left) return resolve();
+        const timer = setTimeout(resolve, maxMs);
+        const done = () => {
+            left -= 1;
+            if (left <= 0) {
+                clearTimeout(timer);
+                resolve();
+            }
+        };
+        urls.forEach((url) => {
+            const img = new Image();
+            img.onload = done;
+            img.onerror = done;
+            img.src = url;
+        });
+    });
+
 const formatDA = (n) => new Intl.NumberFormat('fr-FR').format(Math.round(n || 0));
 const plainText = (s = '') => s.replace(/\*+/g, '').replace(/\s+/g, ' ').trim();
 
@@ -109,14 +133,19 @@ const PackDetails = () => {
         };
     }, [id]);
 
-    // Other packs and other books, once the pack is known
+    // Other packs and other books, once the pack's own covers are in
     useEffect(() => {
         if (!pack) return undefined;
         let cancelled = false;
+        setOtherPacks([]);
+        setOtherBooks([]);
+        const covers = [pack.photoUrl, ...pack.books.map((b) => b.coverImage)].filter(Boolean);
+        const coversReady = waitForImages(covers, ROWS_WAIT_MAX_MS);
 
-        getAllBookPacks({ page: 0, size: OTHER_PACKS_COUNT + 1 })
+        coversReady
+            .then(() => (cancelled ? null : getAllBookPacks({ page: 0, size: OTHER_PACKS_COUNT + 1 })))
             .then((res) => {
-                if (cancelled) return;
+                if (cancelled || !res) return;
                 const list = (res?.content || res || []).filter((p) => p.id !== pack.id).map(mapPack);
                 setOtherPacks(list.slice(0, OTHER_PACKS_COUNT));
             })
@@ -127,6 +156,8 @@ const PackDetails = () => {
         const seed = pack.books.find((b) => b.visibleInCatalog) || pack.books[0];
 
         (async () => {
+            await coversReady;
+            if (cancelled) return;
             let books = [];
             try {
                 if (seed) books = (await fetchBookRecommendations(seed.id, 0, OTHER_BOOKS_COUNT)).filter(keep);

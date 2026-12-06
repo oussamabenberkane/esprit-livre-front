@@ -14,6 +14,8 @@ import { Gift } from "lucide-react";
 
 const MAX_BOOKS = 8;
 const CYCLE_MS = 2800;
+// After a book is picked by hand, keep it open this long before cycling again
+const MANUAL_HOLD_MS = 8000;
 // Show the shelf once every cover is ready (no empty books), but never wait longer than this.
 const REVEAL_TIMEOUT_MS = 3000;
 const CLOSED_ANGLE = 90; // spine facing the viewer
@@ -56,6 +58,9 @@ const Book = ({
 }) => {
   const { W, H, D } = dims;
   const angle = useMotionValue(isOpen ? OPEN_ANGLE : CLOSED_ANGLE);
+  // Whether the book was already open when the finger/mouse pressed it (phones also fire
+  // hover and focus between the press and the click, which would open it too early)
+  const openAtPress = useRef(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -84,9 +89,21 @@ const Book = ({
   return (
     <motion.button
       type="button"
-      onMouseEnter={() => onSelect(index)}
+      // Hover only for a real mouse: on phones a tap also fakes a hover, which would open the
+      // book just before the click and let that click open the pack's content straight away
+      onPointerEnter={(e) => e.pointerType === "mouse" && onSelect(index)}
       onFocus={() => onSelect(index)}
-      onClick={() => onSelect(index)}
+      onPointerDown={() => {
+        openAtPress.current = isOpen;
+      }}
+      onClick={(e) => {
+        // First tap on a closed book only turns it open; a tap on the open book goes
+        // through to the parent (e.g. shows the pack's content).
+        const wasOpen = openAtPress.current ?? isOpen;
+        openAtPress.current = null;
+        if (!wasOpen) e.stopPropagation();
+        onSelect(index);
+      }}
       aria-label={plainTitle(book?.title)}
       aria-pressed={isOpen}
       className="relative shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4a84b] rounded-[2px]"
@@ -240,6 +257,11 @@ const BookShelf3D = ({
 
   const [openIndex, setOpenIndex] = useState(Math.floor((count - 1) / 2));
   const [paused, setPaused] = useState(false);
+  const holdUntil = useRef(0);
+  const selectBook = (i) => {
+    holdUntil.current = Date.now() + MANUAL_HOLD_MS;
+    setOpenIndex(i);
+  };
 
   // Preload every cover, then reveal the shelf in one go.
   const coverKey = shelfBooks.map((b) => b?.coverImage || "").join("|");
@@ -273,7 +295,10 @@ const BookShelf3D = ({
     if (reduced || !isActive || paused || !coversReady || count < 2)
       return undefined;
     const id = setInterval(
-      () => setOpenIndex((i) => (i + 1) % count),
+      () => {
+        if (Date.now() < holdUntil.current) return;
+        setOpenIndex((i) => (i + 1) % count);
+      },
       CYCLE_MS,
     );
     return () => clearInterval(id);
@@ -295,8 +320,8 @@ const BookShelf3D = ({
     <div
       ref={boxRef}
       className={`relative h-full w-full flex justify-center ${alignClass}`}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
     >
       {ready && (
         <div
@@ -314,7 +339,7 @@ const BookShelf3D = ({
                 index={i}
                 isOpen={i === openIndex}
                 dims={dims}
-                onSelect={setOpenIndex}
+                onSelect={selectBook}
                 reduced={reduced}
                 entered={(isActive || reduced) && coversReady}
                 showBadge={withBadge && i === openIndex}

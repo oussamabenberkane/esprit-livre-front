@@ -326,7 +326,7 @@ const PackOfferSlide = ({ pack, isActive }) => {
                                 style={{ fontSize: 'clamp(1.4rem, 5vw, 2.6rem)' }}
                             >
                                 {t('homePage.hero.packOffer.title')}
-                                <br className="sm:hidden" />
+                                <br />
                                 <span className="italic font-medium text-[#b58929]">
                                     {' '}
                                     {t('homePage.hero.packOffer.titleAccent')}

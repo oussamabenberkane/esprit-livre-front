@@ -136,9 +136,9 @@
       "newReleases": "Nouveautés",
       "packOffer": {
         "eyebrow": "Offre en cours",
-        "title": "Un pack acheté,",
-        "titleAccent": "un livre offert.",
-        "subtitle": "Choisissez les livres qui composent votre pack. Nous ajoutons un titre en cadeau.",
+        "title": "Nos plus beaux packs,",
+        "titleAccent": "à prix doux.",
+        "subtitle": "Des séries complètes et des auteurs cultes, réunis pour vous.",
         "savings": "Économisez {{amount}} DA",
         "giftBadge": "+1 livre offert",
         "instead": "au lieu de {{price}} DA",

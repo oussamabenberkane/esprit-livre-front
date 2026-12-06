@@ -136,9 +136,9 @@
       "newReleases": "New Releases",
       "packOffer": {
         "eyebrow": "Limited offer",
-        "title": "Buy a pack,",
-        "titleAccent": "get a book on us.",
-        "subtitle": "Pick the books that make up your pack. We add one more as a gift.",
+        "title": "Our finest packs,",
+        "titleAccent": "at gentle prices.",
+        "subtitle": "Complete series and cult authors, brought together for you.",
         "savings": "Save {{amount}} DA",
         "giftBadge": "+1 free book",
         "instead": "instead of {{price}} DA",

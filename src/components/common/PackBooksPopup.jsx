@@ -1,17 +1,51 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { getLanguageCode } from '../../data/booksData';
 import InlineMarkdown from './InlineMarkdown';
 import MarkdownContent from './MarkdownContent';
 
-export default function PackBooksPopup({ isOpen, onClose, packTitle, packDescription, books = [], isLoading = false, pricingMode = 'STANDARD' }) {
+export default function PackBooksPopup({ isOpen, onClose, packTitle, packDescription, books = [], isLoading = false, pricingMode = 'STANDARD', backLabel }) {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [revealedBookId, setRevealedBookId] = useState(null);
     const [descExpanded, setDescExpanded] = useState(false);
     const DESC_THRESHOLD = 200;
+
+    const onCloseRef = useRef(onClose);
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    });
+    // True while the popup owns an extra browser-history entry (see below)
+    const historyEntryRef = useRef(false);
+
+    // The phone's back button (and Escape) closes the popup instead of leaving the page:
+    // opening adds a history entry, going back removes it and closes the popup.
+    // Declared before the scroll lock so the entry is added while the page scroll is intact.
+    useEffect(() => {
+        if (!isOpen) return;
+        window.history.pushState({ ...(window.history.state || {}), packPopup: true }, '');
+        historyEntryRef.current = true;
+        const onPopState = () => {
+            historyEntryRef.current = false;
+            onCloseRef.current?.();
+        };
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') onCloseRef.current?.();
+        };
+        window.addEventListener('popstate', onPopState);
+        window.addEventListener('keydown', onKeyDown);
+        return () => {
+            window.removeEventListener('popstate', onPopState);
+            window.removeEventListener('keydown', onKeyDown);
+            // Closed with the cross / button / outside tap: remove the entry we added
+            if (historyEntryRef.current) {
+                historyEntryRef.current = false;
+                window.history.back();
+            }
+        };
+    }, [isOpen]);
 
     useEffect(() => {
         if (isOpen) {
@@ -43,7 +77,11 @@ export default function PackBooksPopup({ isOpen, onClose, packTitle, packDescrip
             setRevealedBookId(prev => prev === book.id ? null : book.id);
             return;
         }
-        navigate(`/books/${book.id}`);
+        // Take the popup's history entry for the book page, so "back" from the book
+        // returns to the page under the popup in one step
+        const replace = historyEntryRef.current;
+        historyEntryRef.current = false;
+        navigate(`/books/${book.id}`, { replace });
     };
 
     if (!isOpen) return null;
@@ -88,10 +126,11 @@ export default function PackBooksPopup({ isOpen, onClose, packTitle, packDescrip
                             </div>
                             <button
                                 onClick={onClose}
-                                className="w-8 h-8 xs:w-9 xs:h-9 flex items-center justify-center rounded-full hover:bg-gray-100 active:bg-gray-200 transition-colors flex-shrink-0"
+                                className="w-11 h-11 sm:w-12 sm:h-12 -mt-1 flex items-center justify-center rounded-full bg-[#EE0027] hover:bg-[#d00022] active:scale-95 text-white shadow-lg shadow-[#EE0027]/30 transition flex-shrink-0 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#EE0027]/30"
                                 aria-label={t('packBooksPopup.close')}
+                                title={t('packBooksPopup.close')}
                             >
-                                <X className="w-4 h-4 xs:w-5 xs:h-5 text-gray-600" />
+                                <X className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={3} />
                             </button>
                         </div>
                     </div>
@@ -194,10 +233,14 @@ export default function PackBooksPopup({ isOpen, onClose, packTitle, packDescrip
                     </div>
 
                     {/* Footer */}
-                    <div className="px-3 xs:px-5 sm:px-8 py-2.5 xs:py-3 sm:py-4 border-t border-gray-200 bg-gray-50 flex-shrink-0 rounded-b-xl sm:rounded-b-2xl">
-                        <p className="text-center text-xs xs:text-sm text-gray-600">
-                            {t('packBooksPopup.clickToViewDetails')}
-                        </p>
+                    <div className="px-3 xs:px-5 sm:px-8 py-3 sm:py-4 border-t border-gray-200 bg-gray-50 flex-shrink-0 rounded-b-xl sm:rounded-b-2xl">
+                        <button
+                            onClick={onClose}
+                            className="w-full sm:w-auto sm:min-w-[260px] sm:mx-auto flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-[#00417a] hover:bg-[#003460] active:scale-[0.99] text-white font-['Poppins'] font-semibold text-sm sm:text-base shadow-md transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00417a]/30"
+                        >
+                            <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
+                            {backLabel || t('packBooksPopup.close')}
+                        </button>
                     </div>
                 </div>
             </div>

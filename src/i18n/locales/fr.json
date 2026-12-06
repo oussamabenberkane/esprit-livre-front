@@ -537,6 +537,7 @@
     "tryDifferentSearch": "Essayez une recherche différente ou ajustez vos filtres"
   },
   "packBooksPopup": {
+    "backToPack": "Retour au pack",
     "book": "livre",
     "books": "livres",
     "close": "Fermer",

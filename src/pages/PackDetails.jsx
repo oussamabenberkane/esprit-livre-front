@@ -485,9 +485,9 @@ const PackDetails = () => {
                 isOpen={showContent}
                 onClose={() => setShowContent(false)}
                 packTitle={pack.title}
-                packDescription={pack.description}
                 books={pack.books}
                 pricingMode={pack.pricingMode}
+                backLabel={t('packBooksPopup.backToPack')}
             />
 
             {cartItem && (

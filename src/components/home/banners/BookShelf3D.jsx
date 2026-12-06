@@ -14,6 +14,8 @@ import { Gift } from "lucide-react";
 
 const MAX_BOOKS = 8;
 const CYCLE_MS = 2800;
+// Show the shelf once every cover is ready (no empty books), but never wait longer than this.
+const REVEAL_TIMEOUT_MS = 3000;
 const CLOSED_ANGLE = 90; // spine facing the viewer
 const OPEN_ANGLE = 22; // cover facing the viewer, a little spine still visible
 const SPRING = { type: "spring", stiffness: 140, damping: 20, mass: 0.9 };
@@ -232,15 +234,43 @@ const BookShelf3D = ({ books = [], isActive = true }) => {
   const [openIndex, setOpenIndex] = useState(Math.floor((count - 1) / 2));
   const [paused, setPaused] = useState(false);
 
+  // Preload every cover, then reveal the shelf in one go.
+  const coverKey = shelfBooks.map((b) => b?.coverImage || "").join("|");
+  const [coversReady, setCoversReady] = useState(false);
+  useEffect(() => {
+    const urls = coverKey.split("|").filter(Boolean);
+    let cancelled = false;
+    let done = 0;
+    setCoversReady(urls.length === 0);
+    const finish = () => {
+      done += 1;
+      if (!cancelled && done >= urls.length) setCoversReady(true);
+    };
+    urls.forEach((url) => {
+      const img = new Image();
+      img.onload = finish;
+      img.onerror = finish;
+      img.src = url;
+    });
+    const timer = setTimeout(() => {
+      if (!cancelled) setCoversReady(true);
+    }, REVEAL_TIMEOUT_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [coverKey]);
+
   // Auto-cycle the open book while the slide is visible and not hovered.
   useEffect(() => {
-    if (reduced || !isActive || paused || count < 2) return undefined;
+    if (reduced || !isActive || paused || !coversReady || count < 2)
+      return undefined;
     const id = setInterval(
       () => setOpenIndex((i) => (i + 1) % count),
       CYCLE_MS,
     );
     return () => clearInterval(id);
-  }, [reduced, isActive, paused, count]);
+  }, [reduced, isActive, paused, coversReady, count]);
 
   if (!count) return null;
 
@@ -262,7 +292,10 @@ const BookShelf3D = ({ books = [], isActive = true }) => {
       onMouseLeave={() => setPaused(false)}
     >
       {ready && (
-        <div className="relative flex flex-col items-center">
+        <div
+          className="relative flex flex-col items-center transition-opacity duration-500"
+          style={{ opacity: coversReady ? 1 : 0 }}
+        >
           <div
             className="flex items-end"
             style={{ gap, perspective: H * 5, perspectiveOrigin: "50% 40%" }}
@@ -276,7 +309,7 @@ const BookShelf3D = ({ books = [], isActive = true }) => {
                 dims={dims}
                 onSelect={setOpenIndex}
                 reduced={reduced}
-                entered={isActive || reduced}
+                entered={(isActive || reduced) && coversReady}
                 showBadge={i === openIndex}
               />
             ))}

@@ -196,9 +196,10 @@ export default function Products() {
             try {
                 setIsLoadingPacks(true)
                 const filters = appliedFilters || {}
+                // All packs (there are only a few dozen at most), not just the first 4
                 const params = {
                     page: 0,
-                    size: 4,
+                    size: 100,
                 }
                 if (filters.minPrice > 0) params.minPrice = filters.minPrice
                 if (filters.maxPrice < 50000) params.maxPrice = filters.maxPrice

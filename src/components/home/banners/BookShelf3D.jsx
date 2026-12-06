@@ -26,6 +26,8 @@ const RATIO_DEPTH = 0.15;
 const RATIO_GAP = 0.025;
 
 const toRad = (deg) => (deg * Math.PI) / 180;
+// Titles may carry markdown bold (**…**): show plain text on the spine
+const plainTitle = (title = "") => title.replace(/\*+/g, "").trim();
 
 const useBoxSize = (ref) => {
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -85,7 +87,7 @@ const Book = ({
       onMouseEnter={() => onSelect(index)}
       onFocus={() => onSelect(index)}
       onClick={() => onSelect(index)}
-      aria-label={book?.title || ""}
+      aria-label={plainTitle(book?.title)}
       aria-pressed={isOpen}
       className="relative shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4a84b] rounded-[2px]"
       style={{ width: slotWidth, height: H, y: lift }}
@@ -197,7 +199,7 @@ const Book = ({
                 textShadow: "0 1px 2px rgba(0,0,0,0.6)",
               }}
             >
-              {book?.title}
+              {plainTitle(book?.title)}
             </span>
           </div>
         </div>
@@ -224,7 +226,12 @@ const Book = ({
   );
 };
 
-const BookShelf3D = ({ books = [], isActive = true }) => {
+const BookShelf3D = ({
+  books = [],
+  isActive = true,
+  withBadge = true,
+  alignClass = "items-end md:items-center pb-1 md:pb-0",
+}) => {
   const reduced = useReducedMotion();
   const boxRef = useRef(null);
   const { width, height } = useBoxSize(boxRef);
@@ -287,7 +294,7 @@ const BookShelf3D = ({ books = [], isActive = true }) => {
   return (
     <div
       ref={boxRef}
-      className="relative h-full w-full flex items-end md:items-center justify-center pb-1 md:pb-0"
+      className={`relative h-full w-full flex justify-center ${alignClass}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -310,7 +317,7 @@ const BookShelf3D = ({ books = [], isActive = true }) => {
                 onSelect={setOpenIndex}
                 reduced={reduced}
                 entered={(isActive || reduced) && coversReady}
-                showBadge={i === openIndex}
+                showBadge={withBadge && i === openIndex}
               />
             ))}
           </div>

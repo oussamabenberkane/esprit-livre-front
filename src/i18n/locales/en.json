@@ -803,5 +803,19 @@
         "desc": "Earn points with every purchase"
       }
     }
+  },
+  "packDetails": {
+    "viewContent": "See what's in the pack",
+    "notFound": "Pack not found",
+    "notFoundMessage": "The pack you are looking for does not exist or is no longer available.",
+    "seeAllPacks": "See all packs",
+    "metaDescription": "{{title}}: {{count}} books in one pack on Esprit Livre. Delivery across Algeria, cash on delivery.",
+    "otherPacks": "Other packs",
+    "otherBooks": "Other books",
+    "badges": {
+      "cashOnDelivery": "Cash on delivery",
+      "wilayas": "Delivery to 69 wilayas",
+      "returns": "Guaranteed returns"
+    }
   }
 }

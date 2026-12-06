@@ -42,3 +42,15 @@ export const getCategoryImageUrl = (tagId) => {
   }
   return versionedImageUrl(`/api/tags/${tagId}/image`);
 };
+
+/**
+ * Get the URL of a pack's own photo, or null when the pack has none
+ * @param {Object} pack - Pack from the API ({ id, coverUrl, lastModifiedDate })
+ * @returns {string|null} The photo URL; it changes whenever the pack is edited, so a new photo shows at once
+ */
+export const getPackPhotoUrl = (pack) => {
+  if (!pack?.id || !pack.coverUrl) {
+    return null;
+  }
+  return `${API_BASE_URL}/api/book-packs/${pack.id}/cover?v=${encodeURIComponent(pack.lastModifiedDate || '')}`;
+};

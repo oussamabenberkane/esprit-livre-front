@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Eye, ShoppingCart, Package } from 'lucide-react';
+import { ShoppingCart, Package } from 'lucide-react';
 import { getBookCoverUrl } from '../../utils/imageUtils';
-import PackBooksPopup from './PackBooksPopup';
 import InlineMarkdown from './InlineMarkdown';
 
 const PackCardCompact = ({
@@ -12,11 +12,10 @@ const PackCardCompact = ({
     packPrice,
     books = [],
     onAddToCart,
-    onViewBooks,
     pricingMode = 'STANDARD',
 }) => {
     const { t } = useTranslation();
-    const [showPopup, setShowPopup] = useState(false);
+    const navigate = useNavigate();
 
     const savings = originalPrice - packPrice;
     const savingsPercent = originalPrice > 0 ? Math.round((savings / originalPrice) * 100) : 0;
@@ -27,18 +26,8 @@ const PackCardCompact = ({
         if (onAddToCart) onAddToCart(id);
     };
 
-    const openPopup = () => {
-        if (onViewBooks) {
-            onViewBooks(id);
-        } else {
-            setShowPopup(true);
-        }
-    };
-
-    const handleViewBooks = (e) => {
-        e.stopPropagation();
-        openPopup();
-    };
+    // The whole card leads to the pack's own page
+    const openPackPage = () => navigate(`/packs/${id}`);
 
     // Build book thumbnails — 1x2 for 2 books, 2x2 for 3+
     const renderThumbnails = () => {
@@ -79,7 +68,7 @@ const PackCardCompact = ({
 
     return (
         <>
-            <div onClick={openPopup} className="bg-white rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group w-full book-card-height flex flex-col relative cursor-pointer">
+            <div onClick={openPackPage} className="bg-white rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group w-full book-card-height flex flex-col relative cursor-pointer">
                 {/* Cover area — book thumbnail mosaic */}
                 <div className="relative w-full flex items-center justify-center">
                     <div className="relative book-image-height w-full overflow-hidden">
@@ -95,14 +84,6 @@ const PackCardCompact = ({
                         <span>Pack · {bookCount} {bookCount <= 1 ? 'livre' : 'livres'}</span>
                     </div>
 
-                    {/* Eye button — centered on image */}
-                    <button
-                        onClick={handleViewBooks}
-                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 bg-[#00417a]/70 hover:bg-[#00417a]/90 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 opacity-0 group-hover:opacity-100 z-10"
-                        aria-label={t('packCard.viewAllBooks')}
-                    >
-                        <Eye className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                    </button>
                 </div>
 
                 {/* Info area */}
@@ -146,17 +127,6 @@ const PackCardCompact = ({
                     </span>
                 </button>
             </div>
-
-            {/* PackBooksPopup — only if no external handler */}
-            {!onViewBooks && (
-                <PackBooksPopup
-                    isOpen={showPopup}
-                    onClose={() => setShowPopup(false)}
-                    packTitle={title}
-                    books={books}
-                    pricingMode={pricingMode}
-                />
-            )}
         </>
     );
 };

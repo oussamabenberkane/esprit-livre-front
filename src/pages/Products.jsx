@@ -5,7 +5,6 @@ import BookCard from "../components/common/BookCard"
 import BookCardSkeleton from "../components/common/skeletons/BookCardSkeleton"
 import PackCardCompact from "../components/common/PackCardCompact"
 import PackCardSkeleton from "../components/common/skeletons/PackCardSkeleton"
-import PackBooksPopup from "../components/common/PackBooksPopup"
 import FiltersSection from "../components/allbooks/FiltersSection"
 import CartConfirmationPopup from "../components/common/cartConfirmationPopup"
 import FloatingCartBadge from "../components/common/FloatingCartBadge"
@@ -52,8 +51,6 @@ export default function Products() {
     // Packs state
     const [packs, setPacks] = useState([])
     const [isLoadingPacks, setIsLoadingPacks] = useState(true)
-    const [showPackBooksPopup, setShowPackBooksPopup] = useState(false)
-    const [selectedPackForPopup, setSelectedPackForPopup] = useState(null)
 
     // Filter data state
     const [categories, setCategories] = useState([])
@@ -301,11 +298,6 @@ export default function Products() {
         }
     }
 
-    const handleViewAllBooks = (pack) => {
-        setSelectedPackForPopup(pack)
-        setShowPackBooksPopup(true)
-    }
-
     const handleApplyFilters = (filters) => {
         const searchTerm = filters.search?.trim()
         if (searchTerm && searchTerm !== lastTrackedSearch.current) {
@@ -461,10 +453,6 @@ export default function Products() {
                                                 books={pack.books}
                                                 pricingMode={pack.pricingMode}
                                                 onAddToCart={handlePackAddToCart}
-                                                onViewBooks={(packId) => {
-                                                    const p = packs.find(x => x.id === packId)
-                                                    if (p) handleViewAllBooks(p)
-                                                }}
                                             />
                                         </div>
                                     ))
@@ -512,10 +500,6 @@ export default function Products() {
                                             books={pack.books}
                                             pricingMode={pack.pricingMode}
                                             onAddToCart={handlePackAddToCart}
-                                            onViewBooks={(packId) => {
-                                                const p = packs.find(x => x.id === packId)
-                                                if (p) handleViewAllBooks(p)
-                                            }}
                                         />
                                     </div>
                                 ))}
@@ -743,19 +727,6 @@ export default function Products() {
 
             </div>
             <Footer />
-
-            {/* Pack Books Popup */}
-            <PackBooksPopup
-                isOpen={showPackBooksPopup}
-                onClose={() => {
-                    setShowPackBooksPopup(false)
-                    setSelectedPackForPopup(null)
-                }}
-                packTitle={selectedPackForPopup?.title}
-                packDescription={selectedPackForPopup?.description}
-                books={selectedPackForPopup?.books || []}
-                pricingMode={selectedPackForPopup?.pricingMode}
-            />
 
             {/* Cart Confirmation Popup - Single instance at page level */}
             {selectedBook && (

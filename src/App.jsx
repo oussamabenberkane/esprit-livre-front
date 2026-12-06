@@ -15,6 +15,7 @@ const AccountCreationPopup = lazy(() => import('./components/common/AccountCreat
 const HomePage = lazy(() => import('./pages/homePage'));
 const Products = lazy(() => import('./pages/Products'));
 const BookDetails = lazy(() => import('./pages/BookDetails'));
+const PackDetails = lazy(() => import('./pages/PackDetails'));
 const CartCheckoutPage = lazy(() => import('./pages/CartCheckoutPage.jsx'));
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
 const AuthCallback = lazy(() => import('./pages/AuthCallback.jsx'));
@@ -74,6 +75,9 @@ function App() {
 
           {/* Packs redirect to products packs tab */}
           <Route path="/packs" element={<Navigate to="/products?tab=packs" replace />} />
+
+          {/* Pack page with dynamic ID */}
+          <Route path="/packs/:id" element={<PackDetails />} />
 
           {/* Books on sale / promotions page */}
           <Route path="/promotions" element={<SalePage />} />

@@ -803,5 +803,19 @@
         "desc": "Gagnez à chaque achat"
       }
     }
+  },
+  "packDetails": {
+    "viewContent": "Voir le contenu du pack",
+    "notFound": "Pack introuvable",
+    "notFoundMessage": "Le pack que vous recherchez n'existe pas ou n'est plus disponible.",
+    "seeAllPacks": "Voir tous les packs",
+    "metaDescription": "{{title}} : {{count}} livres réunis en un pack sur Esprit Livre. Livraison partout en Algérie, paiement à la livraison.",
+    "otherPacks": "D'autres packs",
+    "otherBooks": "D'autres livres",
+    "badges": {
+      "cashOnDelivery": "Paiement à la livraison",
+      "wilayas": "Livraison 69 wilayas",
+      "returns": "Retour garanti"
+    }
   }
 }

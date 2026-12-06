@@ -248,7 +248,7 @@ const BookShelf3D = ({ books = [], isActive = true }) => {
   const perBook = RATIO_WIDTH + (count - 1) * (RATIO_DEPTH + RATIO_GAP);
   const H = Math.max(
     60,
-    Math.min(height * (height < 200 ? 0.74 : 0.84), (width * 0.94) / perBook),
+    Math.min(height * (height < 200 ? 0.7 : 0.84), (width * 0.94) / perBook),
   );
   const dims = { H, W: H * RATIO_WIDTH, D: H * RATIO_DEPTH };
   const gap = H * RATIO_GAP;

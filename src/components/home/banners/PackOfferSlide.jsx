@@ -64,7 +64,8 @@ const PackOfferSlide = ({ pack, isActive }) => {
                 é
             </div>
 
-            <div className="relative h-full w-full flex items-center">
+            {/* Extra top room on phones: the fixed search bar overlaps the top of the hero */}
+            <div className="relative h-full w-full flex items-center pt-8 md:pt-0">
                 <div className="container-main w-full px-5 sm:px-8 md:px-fluid-lg">
                     <div
                         className={`flex flex-col ${
@@ -177,7 +178,7 @@ const PackOfferSlide = ({ pack, isActive }) => {
 
                         {/* 3D book shelf — on top of the stack on mobile; hidden entirely when no covers */}
                         {hasCovers && (
-                            <div className="md:col-span-5 lg:col-span-5 relative h-[130px] xs:h-[150px] sm:h-[190px] md:h-[260px] lg:h-[300px] order-1 md:order-2">
+                            <div className="md:col-span-5 lg:col-span-5 relative h-[130px] xs:h-[150px] sm:h-[135px] md:h-[260px] lg:h-[300px] order-1 md:order-2">
                                 <BookShelf3D books={books} isActive={isActive} />
                             </div>
                         )}

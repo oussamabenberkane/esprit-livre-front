@@ -1,8 +1,10 @@
 import { API_BASE_URL } from '../services/apiConfig';
 
-// A per-app-load URL version bypasses responses cached by older releases.
-// The API also sends no-store for these mutable image endpoints going forward.
-const imageRequestVersion = Date.now();
+// URL version that changes once per hour: images stay in the browser cache
+// (nginx sends max-age=3600) within the hour, and an updated cover shows up
+// within at most an hour. Also bypasses old 7-day cached responses.
+const IMAGE_VERSION_PERIOD_MS = 60 * 60 * 1000;
+const imageRequestVersion = Math.floor(Date.now() / IMAGE_VERSION_PERIOD_MS);
 const versionedImageUrl = (path) => `${API_BASE_URL}${path}?t=${imageRequestVersion}`;
 
 /**

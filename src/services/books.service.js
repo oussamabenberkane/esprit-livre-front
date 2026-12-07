@@ -482,3 +482,27 @@ export const getBookSuggestions = fetchBookSuggestions;
  * Alias for fetchLikedBooks (for backward compatibility)
  */
 export const getLikedBooks = fetchLikedBooks;
+
+/**
+ * Report that a visitor opened a result after searching (search → sales analysis).
+ * Fire-and-forget: never awaited by callers, never throws, never delays navigation.
+ * No `keepalive`: in-app navigation does not cancel the request, and browsers may refuse
+ * keepalive requests that need a CORS preflight (JSON + custom headers).
+ * @param {Object} click
+ * @param {string} click.term - The search term the results came from
+ * @param {number} [click.bookId]
+ * @param {number} [click.packId]
+ * @param {number} [click.position] - 0-based position in the results
+ */
+export const trackSearchClick = ({ term, bookId, packId, position }) => {
+  if (!term || !term.trim() || (bookId == null && packId == null)) return;
+  try {
+    fetch(`${API_BASE_URL}/api/search-clicks`, {
+      method: 'POST',
+      headers: getOptionalAuthHeaders(),
+      body: JSON.stringify({ term: term.trim(), bookId: bookId ?? null, packId: packId ?? null, position: position ?? null }),
+    }).catch(() => {});
+  } catch {
+    // tracking must never break the storefront
+  }
+};

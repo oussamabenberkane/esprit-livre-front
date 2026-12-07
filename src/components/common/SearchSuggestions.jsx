@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Book, Search, User, Tag } from 'lucide-react';
+import { trackSearchClick } from '../../services/books.service';
 
 const SearchSuggestions = ({ suggestions, isLoading, query, onClose }) => {
     const navigate = useNavigate();
@@ -15,6 +16,7 @@ const SearchSuggestions = ({ suggestions, isLoading, query, onClose }) => {
     const handleSuggestionClick = (suggestion) => {
         // Navigate based on suggestion type with ID and name
         if (suggestion.type === 'BOOK_TITLE') {
+            trackSearchClick({ term: query, bookId: suggestion.id });
             // Search for the book title directly
             navigate(`/products?search=${encodeURIComponent(suggestion.suggestion)}&searchType=title`);
         } else if (suggestion.type === 'AUTHOR') {

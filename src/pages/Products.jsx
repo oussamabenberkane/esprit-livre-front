@@ -8,7 +8,7 @@ import PackCardSkeleton from "../components/common/skeletons/PackCardSkeleton"
 import FiltersSection from "../components/allbooks/FiltersSection"
 import CartConfirmationPopup from "../components/common/cartConfirmationPopup"
 import FloatingCartBadge from "../components/common/FloatingCartBadge"
-import { fetchAllBooks } from "../services/books.service"
+import { fetchAllBooks, trackSearchClick } from "../services/books.service"
 import { getAllBookPacks } from "../services/bookPackService"
 import { fetchCategories } from "../services/tags.service"
 import { fetchTopAuthors } from "../services/authors.service"
@@ -30,6 +30,13 @@ export default function Products() {
     const { startAllBooksTour } = useOnboarding()
     const [currentPage, setCurrentPage] = useState(1)
     const [searchParams, setSearchParams] = useSearchParams()
+    // Term the current results come from, for search-click tracking (null when not a search)
+    // (decoded the same way as the search sent to the API, so both log the same term)
+    const activeSearchTerm = (() => {
+        const raw = searchParams.get('search')
+        if (!raw) return null
+        try { return decodeURIComponent(raw) } catch { return raw }
+    })()
     const { savedFilters, saveFilters } = useFilterPersistence('allbooks_filters')
     const [initialFilters, setInitialFilters] = useState(null)
     const [appliedFilters, setAppliedFilters] = useState(null)
@@ -491,8 +498,12 @@ export default function Products() {
                         {!error && (
                             <div className="flex flex-wrap gap-fluid-md justify-center">
                                 {/* Packs — rendered first in unified view using compact cards */}
-                                {isUnifiedView && !isLoadingPacks && packs.map((pack) => (
-                                    <div key={`pack-${pack.id}`} className="book-card-width animate-fade-in">
+                                {isUnifiedView && !isLoadingPacks && packs.map((pack, packIndex) => (
+                                    <div
+                                        key={`pack-${pack.id}`}
+                                        className="book-card-width animate-fade-in"
+                                        onClickCapture={activeSearchTerm ? () => trackSearchClick({ term: activeSearchTerm, packId: pack.id, position: packIndex }) : undefined}
+                                    >
                                         <PackCardCompact
                                             id={pack.id}
                                             title={pack.title}
@@ -526,6 +537,7 @@ export default function Products() {
                                         <div
                                             key={book.id}
                                             className="book-card-width animate-fade-in"
+                                            onClickCapture={activeSearchTerm ? () => trackSearchClick({ term: activeSearchTerm, bookId: book.id, position: index }) : undefined}
                                         >
                                             <BookCard
                                                 id={book.id}

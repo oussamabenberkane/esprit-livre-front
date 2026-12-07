@@ -184,7 +184,8 @@ const PackDetails = () => {
         };
     }, [pack]);
 
-    const showSavings = pack && pack.pricingMode !== 'FLAT' && pack.originalPrice > pack.packPrice;
+    // FLAT packs hide the saving, unless their sales page asks to show it
+    const showSavings = pack && (pack.pricingMode !== 'FLAT' || getPackLanding(pack.id)?.showSavings) && pack.originalPrice > pack.packPrice;
     const savingsPercent = showSavings ? Math.round(((pack.originalPrice - pack.packPrice) / pack.originalPrice) * 100) : 0;
     const allInStock = pack ? pack.books.every((b) => (b.stockQuantity ?? 1) > 0) : true;
 
@@ -440,6 +441,7 @@ const PackDetails = () => {
                         landing={landing}
                         books={pack.books}
                         packPrice={pack.packPrice}
+                        originalPrice={pack.originalPrice}
                         priceLabel={`${formatDA(pack.packPrice)} DA`}
                         bookCountLabel={bookCountLabel}
                         onAddToCart={handleAddThisPack}

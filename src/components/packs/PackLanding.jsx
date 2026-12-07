@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'framer-motion';
 import {
     Search, BookOpen, Gift, HandCoins, Truck, ShieldCheck, ShoppingCart, ChevronDown, Check,
     Heart, MapPin, Library, Gem, Feather, RotateCcw,
 } from 'lucide-react';
 import { useCart } from '../../contexts/CartContext';
+import { MotionDiv, reveal } from './landingMotion';
+import { BookStories, Trio } from './PackLandingStories';
 
-const MotionDiv = motion.div;
 const ICONS = {
     search: Search, book: BookOpen, gift: Gift, cash: HandCoins, truck: Truck, shield: ShieldCheck,
     heart: Heart, map: MapPin, library: Library, gem: Gem, feather: Feather, returns: RotateCcw,
@@ -24,14 +24,6 @@ const DEFAULT_THEME = {
     body: '#4b5567',
     serif: "'Georgia', serif",
     fontHref: null,
-};
-
-// Sections fade in gently as they scroll into view
-const reveal = {
-    initial: { opacity: 0, y: 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: '-60px' },
-    transition: { duration: 0.6, ease: 'easeOut' },
 };
 
 const plainTitle = (s = '') => s.replace(/\*+/g, '').replace(/\s+/g, ' ').trim();
@@ -59,13 +51,15 @@ const SectionTitle = ({ children, className = '' }) => (
 /**
  * Sales sections of a pack page, plus a sticky "add to cart" bar on phones. Every section is optional
  * and shown only when its content exists in data/packLandings.js, in this order:
- * hook, intro, story, books, contents, reasons, moments, steps, trust, faq, final.
+ * hook, intro, story, books, bookStories, trio, contents, reasons, moments, steps, trust, faq, final.
  */
-export default function PackLanding({ landing, books = [], packPrice, priceLabel, bookCountLabel, onAddToCart }) {
-    const { images = {}, hook, intro, story, books: bookPitches, contents, reasons, moments, steps, trust, faq, final, stickyCta } = landing;
+export default function PackLanding({ landing, books = [], packPrice, originalPrice, priceLabel, bookCountLabel, onAddToCart }) {
+    const { images = {}, hook, intro, story, books: bookPitches, bookStories, trio, contents, reasons, moments, steps, trust, faq, final, stickyCta } = landing;
     const theme = { ...DEFAULT_THEME, ...(landing.theme || {}) };
     const perBook = contents?.perBook && books.length ? Math.round(packPrice / books.length) : null;
     const bookById = Object.fromEntries(books.map((b) => [String(b.id), b]));
+    const formatDA = (n) => new Intl.NumberFormat('fr-FR').format(Math.round(n || 0));
+    const saving = hook?.savings && originalPrice > packPrice ? originalPrice - packPrice : 0;
 
     // Sticky bar (phones): shown while reading the landing, hidden at the final call to action
     // and when the cart already has items (the floating cart badge sits at the same place)
@@ -117,13 +111,31 @@ export default function PackLanding({ landing, books = [], packPrice, priceLabel
             {/* Hook: words first, no full-screen picture */}
             {hook && (
                 <section className="bg-[var(--l-soft)] border-y border-[var(--l-gold)]/25">
-                    <div className="max-w-6xl mx-auto px-5 md:px-10 py-14 md:py-20 grid md:grid-cols-[1.4fr_1fr] gap-10 items-center">
-                        <MotionDiv {...reveal} className="order-2 md:order-1">
+                    <div className={`max-w-6xl mx-auto px-5 md:px-10 py-10 md:py-20 ${hook.calligraphy ? 'grid md:grid-cols-[1.4fr_1fr] gap-10 items-center' : ''}`}>
+                        <MotionDiv {...reveal} className={hook.calligraphy ? 'order-2 md:order-1' : 'max-w-3xl mx-auto'}>
                             {hook.kicker && <p className="uppercase tracking-[0.25em] text-[var(--l-gold)] text-xs md:text-sm font-semibold mb-4">{hook.kicker}</p>}
-                            <h2 className="text-[var(--l-ink)] text-[1.9rem] leading-[1.2] md:text-5xl md:leading-[1.15] mb-5" style={{ fontFamily: 'var(--l-serif)' }}>
-                                {hook.title}
-                            </h2>
-                            <p className="text-[var(--l-body)] text-base md:text-lg leading-relaxed mb-7 max-w-xl">{hook.text}</p>
+                            {hook.source ? (
+                                <blockquote className="border-l-[3px] border-[var(--l-gold)] pl-4 md:pl-6 mb-5">
+                                    <p className="italic text-[var(--l-ink)] text-[1.55rem] leading-[1.25] md:text-4xl md:leading-[1.2]" style={{ fontFamily: 'var(--l-serif)' }}>
+                                        {hook.title}
+                                    </p>
+                                    <footer className="text-[var(--l-muted)] text-xs md:text-sm mt-2">{hook.source}</footer>
+                                </blockquote>
+                            ) : (
+                                <h2 className="text-[var(--l-ink)] text-[1.9rem] leading-[1.2] md:text-5xl md:leading-[1.15] mb-5" style={{ fontFamily: 'var(--l-serif)' }}>
+                                    {hook.title}
+                                </h2>
+                            )}
+                            <p className="text-[var(--l-body)] text-base md:text-lg leading-relaxed mb-6 max-w-xl">{hook.text}</p>
+                            {saving > 0 && (
+                                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5 mb-5">
+                                    <span className="font-extrabold text-[var(--l-price)] text-3xl">{priceLabel}</span>
+                                    <span className="text-[var(--l-muted)] text-sm line-through">{formatDA(originalPrice)} DA</span>
+                                    <span className="w-full sm:w-auto text-sm text-[var(--l-body)]">
+                                        {hook.savings.replace('{{saving}}', formatDA(saving))}
+                                    </span>
+                                </div>
+                            )}
                             <CtaButton onClick={onAddToCart} className="w-full sm:w-auto">{hook.cta || final?.cta}</CtaButton>
                             {hook.reassurance && <p className="text-[var(--l-muted)] text-sm mt-3">{hook.reassurance}</p>}
                         </MotionDiv>
@@ -218,6 +230,9 @@ export default function PackLanding({ landing, books = [], packPrice, priceLabel
                     </div>
                 </section>
             )}
+
+            {bookStories && <BookStories section={bookStories} books={books} />}
+            {trio && <Trio section={trio} />}
 
             {/* What you get (Sherlock) */}
             {contents && (
@@ -326,22 +341,48 @@ export default function PackLanding({ landing, books = [], packPrice, priceLabel
             )}
 
             {/* Steps to order */}
+            {/* Steps to order: small, it only reassures */}
             {steps && (
-                <section className="max-w-5xl mx-auto px-5 md:px-10 pb-14 md:pb-20">
-                    <SectionTitle className="text-center mb-10">{steps.title}</SectionTitle>
-                    <ol className="grid md:grid-cols-3 gap-6">
+                <section className="max-w-5xl mx-auto px-5 md:px-10 pb-8 md:pb-12">
+                    <h2 className="font-bold text-[var(--l-ink)] text-lg md:text-2xl mb-3 md:mb-5 md:text-center" style={{ fontFamily: 'var(--l-heading)' }}>
+                        {steps.title}
+                    </h2>
+                    <ol className="grid md:grid-cols-3 gap-2.5 md:gap-6">
                         {steps.items.map((text, i) => (
-                            <MotionDiv key={text} {...reveal} className="flex md:flex-col items-start md:items-center md:text-center gap-4">
-                                <span className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--l-gold)] text-white font-bold text-xl flex items-center justify-center">{i + 1}</span>
-                                <p className="text-[var(--l-ink)] text-base leading-relaxed pt-2 md:pt-0">{text}</p>
-                            </MotionDiv>
+                            <li key={text} className="flex items-start gap-3">
+                                <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[var(--l-gold)] text-white font-bold text-sm flex items-center justify-center">{i + 1}</span>
+                                <p className="text-[var(--l-ink)] text-sm md:text-base leading-snug pt-1">{text}</p>
+                            </li>
                         ))}
                     </ol>
                 </section>
             )}
 
+            {/* Reassurance, compact: 2 x 2 small items */}
+            {trust && trust.compact && (
+                <section className="max-w-3xl mx-auto px-5 md:px-10 pb-8 md:pb-12">
+                    <h2 className="font-bold text-[var(--l-ink)] text-lg md:text-2xl mb-3 md:mb-5 md:text-center" style={{ fontFamily: 'var(--l-heading)' }}>
+                        {trust.title}
+                    </h2>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-4 border border-black/10 rounded-2xl p-4 md:p-6">
+                        {trust.items.map((item) => {
+                            const Icon = ICONS[item.icon] || ShieldCheck;
+                            return (
+                                <div key={item.title} className="flex items-start gap-2.5">
+                                    <Icon className="w-5 h-5 text-[var(--l-gold)] flex-shrink-0 mt-0.5" />
+                                    <div>
+                                        <p className="font-semibold text-[var(--l-ink)] text-sm leading-snug">{item.title}</p>
+                                        <p className="text-[var(--l-muted)] text-xs leading-snug mt-0.5">{item.text}</p>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </section>
+            )}
+
             {/* Reassurance */}
-            {trust && (
+            {trust && !trust.compact && (
                 <section className="max-w-6xl mx-auto px-5 md:px-10 pb-14 md:pb-20">
                     <MotionDiv {...reveal} className="bg-[var(--l-dark)] text-white rounded-2xl px-6 py-8 md:px-10 md:py-10">
                         <h2 className="font-bold text-xl md:text-2xl text-center mb-8">{trust.title}</h2>

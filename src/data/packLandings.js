@@ -8,6 +8,7 @@ import isabellePack from '../assets/landing/pack-31/pack.webp';
 import isabelleCavalier from '../assets/landing/pack-31/cavalier.webp';
 import isabelleLecture from '../assets/landing/pack-31/lecture.webp';
 import isabelleCadeau from '../assets/landing/pack-31/cadeau.webp';
+import classiquesPack from '../assets/landing/pack-37/pack.webp';
 
 // "Classique" look: sand and ochre, Amiri for titles and the Arabic calligraphy
 const CLASSIQUE_THEME = {
@@ -23,10 +24,25 @@ const CLASSIQUE_THEME = {
     fontHref: 'https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap',
 };
 
+// Red and black, like the 19th-century oil paintings of the ad; Playfair Display for titles
+const ROUGE_ET_NOIR_THEME = {
+    ink: '#1c1717',
+    price: '#9b1c1f',
+    gold: '#9b1c1f',
+    soft: '#f7f2ec',
+    dark: '#171212',
+    muted: '#6e6464',
+    body: '#423a3a',
+    serif: "'Playfair Display', Georgia, serif",
+    heading: "'Playfair Display', Georgia, serif",
+    fontHref: 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap',
+};
+
 // Optional fields of a landing, shared by its languages:
 // - packPhoto: main picture of the pack page (replaces the 3D shelf)
 // - hideCoverThumbs: hide the row of small covers under the pack title
 // - momentsLayout: 'cards' shows each moment as a square picture with its text below
+// - showSavings: show the saving (sum of the books' prices minus the pack price), even for a FLAT pack
 // - theme: colors and fonts (see DEFAULT_THEME in components/packs/PackLanding.jsx)
 export const PACK_LANDINGS = {
     29: {
@@ -314,6 +330,223 @@ export const PACK_LANDINGS = {
                 note: 'Limited stock.',
                 background: 'plain',
                 watermark: 'سي محمود',
+            },
+            stickyCta: 'Order',
+        },
+    },
+
+    // Pack Grands Classiques (Stendhal, Baudelaire, Zola). Facts and quotes come from the brief
+    // landing-grands-classiques.md: add no other date or number, never reveal an ending.
+    37: {
+        packPhoto: classiquesPack,
+        hideCoverThumbs: true,
+        showSavings: true,
+        theme: ROUGE_ET_NOIR_THEME,
+        fr: {
+            hook: {
+                kicker: 'Stendhal · Baudelaire · Zola',
+                title: '« Dis-lui que je t’adore, que la vie n’a commencé pour moi que le jour où je t’ai vu. »',
+                source: 'Madame de Rênal à Julien Sorel, dans Le Rouge et le Noir',
+                text: 'Un amour interdit, des poèmes condamnés par un tribunal, une révolte au fond d’une mine. Trois livres, trois scandales, trois chefs-d’œuvre. Ils ont traversé deux siècles sans prendre une ride.',
+                savings: 'Vous économisez {{saving}} DA',
+                cta: 'Commander le pack',
+                reassurance: 'Paiement à la livraison · Livraison dans les 69 wilayas',
+            },
+            bookStories: {
+                title: 'Trois livres, trois scandales',
+                historyLabel: 'L’histoire derrière le livre',
+                keepLabel: 'Ce que vous en garderez',
+                items: [
+                    {
+                        bookId: 320,
+                        kicker: 'Stendhal · 1830',
+                        title: 'Le Rouge et le Noir',
+                        hook: 'Julien Sorel, fils de charpentier, veut s’élever au-dessus de sa condition. Deux femmes vont bouleverser sa trajectoire.',
+                        facts: [
+                            'Né d’un fait divers réel : Stendhal a lu dans la Gazette des tribunaux le procès, en 1827, d’un jeune homme du peuple, ancien séminariste devenu précepteur.',
+                            'Le rouge de l’uniforme, le noir de la soutane : les deux seules voies pour réussir qu’avait un jeune homme pauvre.',
+                            'Mal compris à sa sortie, Stendhal pariait d’« être lu en 1935 ». Il a gagné : on le lit encore aujourd’hui.',
+                        ],
+                        quote: { text: '« Un roman : c’est un miroir qu’on promène le long d’un chemin. »', source: 'Stendhal' },
+                        keep: 'une réflexion sur l’ambition, l’hypocrisie sociale et le prix de la réussite, aussi actuelle aujourd’hui qu’en 1830.',
+                    },
+                    {
+                        bookId: 318,
+                        kicker: 'Charles Baudelaire · 1857',
+                        title: 'Les Fleurs du Mal',
+                        hook: 'Un tribunal a voulu faire taire ces poèmes. Victor Hugo y a vu une décoration.',
+                        facts: [
+                            'Juin 1857 : le livre paraît. Le 20 août, Baudelaire est condamné pour « outrage à la morale publique » et six poèmes sont interdits.',
+                            'L’éditeur doit découper ces six poèmes aux ciseaux dans les exemplaires déjà imprimés.',
+                            'En 1949, presque un siècle après, la Cour de cassation annule la condamnation.',
+                        ],
+                        quote: { text: '« Hypocrite lecteur, — mon semblable, — mon frère ! »', source: 'Au lecteur' },
+                        keep: 'la beauté qui naît de la mélancolie, de la ville, de l’amour et du mal. Un livre qu’on ouvre au hasard, un poème à la fois, toute sa vie.',
+                    },
+                    {
+                        bookId: 321,
+                        kicker: 'Émile Zola · 1885',
+                        title: 'Germinal',
+                        hook: 'Zola est descendu au fond de la mine pour écrire ce livre. Les mineurs ne l’ont jamais oublié.',
+                        facts: [
+                            'En février 1884, une grande grève éclate dans les mines d’Anzin. Zola visite les corons et descend au fond d’un puits à Denain.',
+                            '« Germinal » est le mois du printemps dans le calendrier de la Révolution : celui de la germination.',
+                            'À sa mort en 1902, des mineurs venus de Denain accompagnent son cercueil dans Paris en criant « Germinal ! Germinal ! ».',
+                        ],
+                        quote: { text: '« Des hommes poussaient, une armée noire, vengeresse, qui germait lentement dans les sillons… »', source: 'Germinal' },
+                        keep: 'un roman sur la dignité, la solidarité et l’injustice. On ne regarde plus le travail des autres de la même façon.',
+                    },
+                ],
+            },
+            trio: {
+                title: 'L’ambition, la beauté, la révolte',
+                subtitle: 'Tout le XIXe siècle tient dans ces trois livres.',
+                columns: [
+                    { year: '1830', force: 'L’ambition', genre: 'Roman psychologique', movement: 'Entre romantisme et réalisme' },
+                    { year: '1857', force: 'La beauté', genre: 'Poésie', movement: 'Le début de la poésie moderne' },
+                    { year: '1885', force: 'La révolte', genre: 'Roman social', movement: 'Le naturalisme' },
+                ],
+                points: [
+                    'L’un mal compris à sa sortie, l’autre condamné par un tribunal, le dernier devenu le cri des mineurs : c’est ce qui les rend encore vivants.',
+                    'Des livres qu’on relit, qu’on prête, qu’on transmet. Une bibliothèque se construit avec des livres comme ceux-là.',
+                ],
+            },
+            trust: {
+                compact: true,
+                title: 'Commandez sans risque',
+                items: [
+                    { icon: 'gem', title: 'Une belle édition', text: 'Papier d’une qualité irréprochable.' },
+                    { icon: 'cash', title: 'Paiement à la livraison', text: 'Rien à payer en ligne.' },
+                    { icon: 'truck', title: '69 wilayas', text: 'À domicile ou en point relais.' },
+                    { icon: 'returns', title: 'Retour sans limite de temps', text: 'Si un livre a un défaut.' },
+                ],
+            },
+            steps: {
+                title: 'Commander en 3 étapes',
+                items: [
+                    'Vous ajoutez le pack au panier et remplissez le formulaire en 30 secondes.',
+                    'Nous vous appelons pour confirmer.',
+                    'Vous payez à la livraison, chez vous ou en point relais.',
+                ],
+            },
+            faq: {
+                title: 'Questions fréquentes',
+                items: [
+                    { q: 'Comment je paie ?', a: 'À la livraison, en espèces, au moment où vous recevez le colis.' },
+                    { q: 'Vous livrez où ?', a: 'Dans les 69 wilayas, à domicile ou en point relais.' },
+                    { q: 'Et si un livre a un défaut ?', a: 'Nous le reprenons, sans limite de temps.' },
+                    { q: 'Puis-je les lire sans les avoir étudiés à l’école ?', a: 'Oui. Ce sont d’abord de grandes histoires : un amour interdit, des poèmes qu’on a voulu faire taire, une révolte.' },
+                    { q: 'Les livres sont dans quelle langue ?', a: 'En français.' },
+                ],
+            },
+            final: {
+                title: 'Trois livres qui ont dérangé leur siècle. Ils vous attendent.',
+                cta: 'Commander le pack',
+                background: 'plain',
+            },
+            stickyCta: 'Commander',
+        },
+        en: {
+            hook: {
+                kicker: 'Stendhal · Baudelaire · Zola',
+                title: '“Tell him I adore you, that life only began for me the day I saw you.”',
+                source: 'Madame de Rênal to Julien Sorel, in The Red and the Black',
+                text: 'A forbidden love, poems condemned by a court, a revolt at the bottom of a mine. Three books, three scandals, three masterpieces. Two centuries later, they have not aged a day.',
+                savings: 'You save {{saving}} DA',
+                cta: 'Order the pack',
+                reassurance: 'Cash on delivery · Delivery to all 69 wilayas',
+            },
+            bookStories: {
+                title: 'Three books, three scandals',
+                historyLabel: 'The story behind the book',
+                keepLabel: 'What stays with you',
+                items: [
+                    {
+                        bookId: 320,
+                        kicker: 'Stendhal · 1830',
+                        title: 'Le Rouge et le Noir',
+                        hook: 'Julien Sorel, a carpenter’s son, wants to rise above his station. Two women will change the course of his life.',
+                        facts: [
+                            'Born from a real news story: in the Gazette des tribunaux, Stendhal read about the 1827 trial of a young man of the people, a former seminarian turned tutor.',
+                            'The red of the uniform, the black of the cassock: the only two ways up for a poor young man.',
+                            'Misunderstood when it came out, Stendhal bet he would “be read in 1935”. He won: we still read him today.',
+                        ],
+                        quote: { text: '“A novel is a mirror carried along a road.”', source: 'Stendhal' },
+                        keep: 'a reflection on ambition, social hypocrisy and the price of success, as relevant today as in 1830.',
+                    },
+                    {
+                        bookId: 318,
+                        kicker: 'Charles Baudelaire · 1857',
+                        title: 'Les Fleurs du Mal',
+                        hook: 'A court tried to silence these poems. Victor Hugo saw it as a decoration.',
+                        facts: [
+                            'June 1857: the book comes out. On 20 August, Baudelaire is convicted of “offence to public morals” and six poems are banned.',
+                            'The publisher has to cut those six poems out of the printed copies with scissors.',
+                            'In 1949, almost a century later, the Court of Cassation overturns the conviction.',
+                        ],
+                        quote: { text: '“Hypocrite reader, — my fellow, — my brother!”', source: 'To the Reader' },
+                        keep: 'beauty born of melancholy, of the city, of love and of evil. A book you open at random, one poem at a time, all your life.',
+                    },
+                    {
+                        bookId: 321,
+                        kicker: 'Émile Zola · 1885',
+                        title: 'Germinal',
+                        hook: 'Zola went down the mine to write this book. The miners never forgot him.',
+                        facts: [
+                            'In February 1884, a great strike breaks out in the Anzin mines. Zola visits the miners’ houses and goes down a pit in Denain.',
+                            '“Germinal” is the spring month of the French Revolutionary calendar: the month of germination.',
+                            'When he died in 1902, miners from Denain followed his coffin through Paris, shouting “Germinal! Germinal!”.',
+                        ],
+                        quote: { text: '“Men were springing up, a black avenging army, slowly germinating in the furrows…”', source: 'Germinal' },
+                        keep: 'a novel about dignity, solidarity and injustice. You never look at other people’s work the same way again.',
+                    },
+                ],
+            },
+            trio: {
+                title: 'Ambition, beauty, revolt',
+                subtitle: 'The whole 19th century in three books.',
+                columns: [
+                    { year: '1830', force: 'Ambition', genre: 'Psychological novel', movement: 'Between Romanticism and Realism' },
+                    { year: '1857', force: 'Beauty', genre: 'Poetry', movement: 'The birth of modern poetry' },
+                    { year: '1885', force: 'Revolt', genre: 'Social novel', movement: 'Naturalism' },
+                ],
+                points: [
+                    'One misunderstood, one condemned by a court, one that became the miners’ cry: that is what keeps them alive.',
+                    'Books you reread, lend and pass on. A library is built with books like these.',
+                ],
+            },
+            trust: {
+                compact: true,
+                title: 'Order risk-free',
+                items: [
+                    { icon: 'gem', title: 'A fine edition', text: 'Paper of flawless quality.' },
+                    { icon: 'cash', title: 'Cash on delivery', text: 'Nothing to pay online.' },
+                    { icon: 'truck', title: '69 wilayas', text: 'At home or at a pickup point.' },
+                    { icon: 'returns', title: 'Returns, no time limit', text: 'If a book has a defect.' },
+                ],
+            },
+            steps: {
+                title: 'Order in 3 steps',
+                items: [
+                    'Add the pack to your cart and fill in the form in 30 seconds.',
+                    'We call you to confirm.',
+                    'You pay on delivery, at home or at a pickup point.',
+                ],
+            },
+            faq: {
+                title: 'Frequently asked questions',
+                items: [
+                    { q: 'How do I pay?', a: 'On delivery, in cash, when you receive the parcel.' },
+                    { q: 'Where do you deliver?', a: 'To all 69 wilayas, at home or at a pickup point.' },
+                    { q: 'What if a book has a defect?', a: 'We take it back, with no time limit.' },
+                    { q: 'Can I read them without having studied them at school?', a: 'Yes. They are great stories first: a forbidden love, poems someone tried to silence, a revolt.' },
+                    { q: 'What language are the books in?', a: 'French.' },
+                ],
+            },
+            final: {
+                title: 'Three books that shook their century. They are waiting for you.',
+                cta: 'Order the pack',
+                background: 'plain',
             },
             stickyCta: 'Order',
         },

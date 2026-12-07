@@ -10,6 +10,8 @@ import BookCard from '../components/common/BookCard';
 import PackCardCompact from '../components/common/PackCardCompact';
 import PackBooksPopup from '../components/common/PackBooksPopup';
 import PackHeroImage from '../components/common/PackHeroImage';
+import PackLanding from '../components/packs/PackLanding';
+import { getPackLanding } from '../data/packLandings';
 import SeeMore from '../components/buttons/SeeMore';
 import CartConfirmationPopup from '../components/common/cartConfirmationPopup';
 import FloatingCartBadge from '../components/common/FloatingCartBadge';
@@ -89,7 +91,7 @@ const CardRow = ({ title, seeMoreTo, children }) => (
 );
 
 const PackDetails = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const { id } = useParams();
     const { addToCart, addPackToCart } = useCart();
@@ -285,6 +287,7 @@ const PackDetails = () => {
         : t('packDetails.metaDescription', { title, count: pack.books.length });
     const pageUrl = `https://espritlivre.com/packs/${pack.id}`;
     const bookCountLabel = `${pack.books.length} ${pack.books.length === 1 ? t('packBooksPopup.book') : t('packBooksPopup.books')}`;
+    const landing = getPackLanding(pack.id, i18n.language);
 
     const badgeIconClass = 'w-6 h-6 text-[#b58929]';
     const badges = [
@@ -377,7 +380,8 @@ const PackDetails = () => {
                                     )}
                                 </div>
 
-                                {pack.description && (
+                                {/* Packs with a sales page skip the long description: the sales page says it better */}
+                                {pack.description && !landing && (
                                     <div>
                                         <div className={`font-['Poppins'] text-[#1c2d55] text-fluid-small ${showFullDescription ? '' : 'line-clamp-4'}`}>
                                             <MarkdownContent compact={!showFullDescription}>{pack.description}</MarkdownContent>
@@ -428,6 +432,17 @@ const PackDetails = () => {
                         </div>
                     </div>
                 </section>
+
+                {landing && (
+                    <PackLanding
+                        landing={landing}
+                        books={pack.books}
+                        packPrice={pack.packPrice}
+                        priceLabel={`${formatDA(pack.packPrice)} DA`}
+                        bookCountLabel={bookCountLabel}
+                        onAddToCart={handleAddThisPack}
+                    />
+                )}
 
                 {otherPacks.length > 0 && (
                     <CardRow title={t('packDetails.otherPacks')} seeMoreTo="/products?tab=packs">

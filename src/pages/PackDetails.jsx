@@ -332,7 +332,7 @@ const PackDetails = () => {
                             {/* Pack picture: its photo (or the 3D shelf), opens the pack's content */}
                             <div className="w-full max-w-[420px] mx-auto md:mx-0 md:w-[44%] md:max-w-none flex-shrink-0">
                                 <PackHeroImage
-                                    photoUrl={pack.photoUrl}
+                                    photoUrl={landing?.packPhoto || pack.photoUrl}
                                     books={pack.books}
                                     title={title}
                                     onClick={() => setShowContent(true)}
@@ -348,7 +348,8 @@ const PackDetails = () => {
                                     <p className="font-['Poppins'] text-[#626e82] text-fluid-small">{bookCountLabel}</p>
                                 </div>
 
-                                {/* The books in the pack, as small covers */}
+                                {/* The books in the pack, as small covers (a sales page may hide them: its photo already shows them) */}
+                                {!landing?.hideCoverThumbs && (
                                 <div className="flex flex-wrap gap-2">
                                     {pack.books.map((b) => (
                                         <button
@@ -363,6 +364,7 @@ const PackDetails = () => {
                                         </button>
                                     ))}
                                 </div>
+                                )}
 
                                 <div className="flex items-baseline flex-wrap gap-x-3 gap-y-1">
                                     <span className="font-['Poppins'] font-extrabold text-[#00417a] text-[clamp(1.5rem,4vw,2rem)]">

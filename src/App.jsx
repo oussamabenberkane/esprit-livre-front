@@ -10,7 +10,6 @@ import { OnboardingProvider } from './contexts/OnboardingContext';
 const OnboardingCelebration = lazy(() => import('./components/onboarding/OnboardingCelebration'));
 const OnboardingTour = lazy(() => import('./components/onboarding/OnboardingTour'));
 const OnboardingFinish = lazy(() => import('./components/onboarding/OnboardingFinish'));
-const AccountCreationPopup = lazy(() => import('./components/common/AccountCreationPopup'));
 
 const HomePage = lazy(() => import('./pages/homePage'));
 const Products = lazy(() => import('./pages/Products'));
@@ -124,8 +123,7 @@ function App() {
           <OnboardingCelebration />
           <OnboardingTour />
           <OnboardingFinish />
-          {/* Account creation prompt for non-authenticated visitors */}
-          <AccountCreationPopup />
+          {/* The account creation popup (components/common/AccountCreationPopup) is no longer shown on arrival */}
           </OnboardingProvider>
         </CartProvider>
       </FavoritesProvider>

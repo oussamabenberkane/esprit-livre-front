@@ -9,6 +9,14 @@ import isabelleCavalier from '../assets/landing/pack-31/cavalier.webp';
 import isabelleLecture from '../assets/landing/pack-31/lecture.webp';
 import isabelleCadeau from '../assets/landing/pack-31/cadeau.webp';
 import classiquesPack from '../assets/landing/pack-37/pack.webp';
+import premiersPack from '../assets/landing/pack-34/pack.webp';
+import premiersImagination from '../assets/landing/pack-34/imagination.webp';
+import premiersCourage from '../assets/landing/pack-34/courage.webp';
+import premiersAmitie from '../assets/landing/pack-34/amitie.webp';
+import premiersSagesse from '../assets/landing/pack-34/sagesse.webp';
+import premiersConfiance from '../assets/landing/pack-34/confiance.webp';
+import premiersSoir from '../assets/landing/pack-34/soir.webp';
+import premiersPackNuit from '../assets/landing/pack-34/pack-nuit.webp';
 
 // "Classique" look: sand and ochre, Amiri for titles and the Arabic calligraphy
 const CLASSIQUE_THEME = {
@@ -38,12 +46,25 @@ const ROUGE_ET_NOIR_THEME = {
     fontHref: 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap',
 };
 
+// "Bedtime story" look (components/packs/storybook): its colors live there; Baloo 2 for titles, Fraunces for the book page
+const CONTE_THEME = {
+    fontHref: 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap',
+};
+
 // Optional fields of a landing, shared by its languages:
 // - packPhoto: main picture of the pack page (replaces the 3D shelf)
 // - hideCoverThumbs: hide the row of small covers under the pack title
 // - momentsLayout: 'cards' shows each moment as a square picture with its text below
 // - showSavings: show the saving (sum of the books' prices minus the pack price), even for a FLAT pack
 // - theme: colors and fonts (see DEFAULT_THEME in components/packs/PackLanding.jsx)
+// - largeText: 16px text in every section on phones
+// Optional fields per language:
+// - seo: { title, description } for the page's <title> and meta description
+// - hero: { title, subtitle, cta, note } replaces the top of the page (pack name, details card, badges);
+//   with look 'conte' also highlight (last words of the title, in gold) and pills ({ icon, label } under the button)
+// - look: 'conte' draws the page as a bedtime story (components/packs/storybook) instead of PackLanding;
+//   it also uses packPhotoNight, values[].color and emotion.highlights
+// - stickyLabel: pack name shown in the sticky bar on phones
 export const PACK_LANDINGS = {
     29: {
         images: { londres, bureau, lecture, cadeau },
@@ -337,6 +358,135 @@ export const PACK_LANDINGS = {
 
     // Pack Grands Classiques (Stendhal, Baudelaire, Zola). Facts and quotes come from the brief
     // landing-grands-classiques.md: add no other date or number, never reveal an ending.
+    34: {
+        look: 'conte',
+        packPhoto: premiersPack,
+        // Same picture with a transparent background, for the night sky at the top of the page
+        packPhotoNight: premiersPackNuit,
+        packPhotoAlt: 'Les 5 livres du pack Mes Premiers Classiques : Les Mille et Une Nuits, Le Vieil Homme et la Mer, Le Petit Prince, les Fables de La Fontaine et Tom Pouce',
+        hideCoverThumbs: true,
+        theme: CONTE_THEME,
+        images: {
+            imagination: premiersImagination,
+            courage: premiersCourage,
+            amitie: premiersAmitie,
+            sagesse: premiersSagesse,
+            confiance: premiersConfiance,
+            soir: premiersSoir,
+        },
+        fr: {
+            seo: {
+                title: 'Mes Premiers Classiques : 5 livres pour enfants | Esprit Livre',
+                description: '5 grands classiques pour donner à votre enfant le goût de lire, et des valeurs qu’il gardera toute sa vie. Paiement à la livraison, 69 wilayas.',
+            },
+            hero: {
+                title: 'Les histoires qui font grandir.',
+                highlight: 'grandir.',
+                subtitle: '5 grands classiques pour donner à votre enfant le goût de lire, et des valeurs qu’il gardera toute sa vie.',
+                cta: 'Je commande pour mon enfant',
+                note: 'Paiement à la livraison · 69 wilayas · Livré en 1 à 2 jours',
+                pills: [
+                    { icon: 'cash', label: 'Paiement à la livraison' },
+                    { icon: 'map', label: '69 wilayas' },
+                    { icon: 'truck', label: 'Livré en 1 à 2 jours' },
+                ],
+            },
+            values: {
+                title: 'Un livre, une valeur.',
+                items: [
+                    {
+                        image: 'imagination',
+                        alt: 'Une lampe à huile orientale sous un ciel étoilé, un tapis volant au loin',
+                        book: 'Les Mille et Une Nuits',
+                        color: { bg: '#FAEEDA', ink: '#633806' },
+                        value: 'l’imagination',
+                        text: 'Avec Shéhérazade, Aladin et Sindbad, il découvre que les histoires ouvrent toutes les portes.',
+                    },
+                    {
+                        image: 'courage',
+                        alt: 'Un petit bateau de pêcheur seul sur la mer au lever du soleil, un grand poisson sous l’eau',
+                        book: 'Le Vieil Homme et la Mer',
+                        color: { bg: '#E6F1FB', ink: '#0C447C' },
+                        value: 'le courage',
+                        text: 'Ne jamais abandonner, même quand tout semble perdu.',
+                    },
+                    {
+                        image: 'amitie',
+                        alt: 'Deux enfants assis côte à côte sur une colline, de dos, regardant une étoile filante',
+                        book: 'Le Petit Prince',
+                        color: { bg: '#EEEDFE', ink: '#3C3489' },
+                        value: 'l’amitié',
+                        text: 'Et ce secret précieux : « l’essentiel est invisible pour les yeux ».',
+                    },
+                    {
+                        image: 'sagesse',
+                        alt: 'Un corbeau sur une branche tenant un fromage dans son bec, un renard assis en dessous qui le regarde',
+                        book: 'Les Fables de La Fontaine',
+                        color: { bg: '#EAF3DE', ink: '#27500A' },
+                        value: 'la sagesse',
+                        text: 'Réfléchir avant d’agir, et se méfier des beaux parleurs.',
+                    },
+                    {
+                        image: 'confiance',
+                        alt: 'Un garçon pas plus grand qu’un pouce, fier, entre un dé à coudre et une tasse',
+                        book: 'Tom Pouce',
+                        color: { bg: '#FAECE7', ink: '#712B13' },
+                        value: 'la confiance en soi',
+                        text: 'Même tout petit, on peut accomplir de grandes choses.',
+                    },
+                ],
+            },
+            // Parents' reviews: add real ones only ({ name, wilaya, text }); the section stays hidden while empty
+            reviews: { title: 'Ce qu’en disent les parents', items: [] },
+            emotion: {
+                image: 'soir',
+                alt: 'Une maman lit une histoire à son enfant, le soir, dans son lit, à la lumière d’une lampe de chevet',
+                position: 'center 38%',
+                highlights: [
+                    { text: 'Aladin', color: '#C2730F' },
+                    { text: 'le corbeau', color: '#3C3489' },
+                    { text: 'le renard', color: '#C4532B' },
+                    { text: 'le Petit Prince', color: '#0C447C' },
+                ],
+                text: 'Aladin, le corbeau et le renard, le Petit Prince… On a grandi avec ces histoires. Aujourd’hui, c’est à leur tour. Il les lira seul, ou vous les lui lirez le soir avant qu’il s’endorme. Et un jour, c’est lui qui les racontera à ses enfants.',
+            },
+            reasons: {
+                layout: 'list',
+                title: 'Pourquoi les parents l’adorent',
+                items: [
+                    { icon: 'sparkles', title: 'Des histoires qui accrochent', text: 'De l’aventure, des animaux qui parlent, des héros qu’on n’oublie pas.' },
+                    { icon: 'moon', title: 'Un moment à deux', text: 'Parfaits pour la lecture du soir et les vacances.' },
+                    { icon: 'gem', title: 'De beaux livres', text: 'Bien faits, sur un papier de qualité, qui durent.' },
+                    { icon: 'gift', title: 'Un cadeau qui a du sens', text: 'Anniversaire, réussite scolaire, Aïd.' },
+                ],
+            },
+            trust: {
+                title: 'Commander sans risque',
+                items: [
+                    { icon: 'cash', title: 'Paiement à la livraison', text: 'Vous payez en recevant le colis. Rien à payer en ligne.' },
+                    { icon: 'phone', title: 'Appel de confirmation', text: 'On vous appelle avant d’expédier.' },
+                    { icon: 'returns', title: 'Retour sans limite de temps', text: 'Si un livre a un défaut, on le reprend.' },
+                ],
+            },
+            faq: {
+                title: 'Questions fréquentes',
+                items: [
+                    { q: 'Pour quel âge ?', a: 'Dès 6 ans.' },
+                    { q: 'Mon enfant ne lit pas encore seul ?', a: 'Ces histoires se lisent aussi à voix haute, en famille. C’est souvent comme ça que naît le goût de la lecture.' },
+                    { q: 'Comment je paie ?', a: 'À la livraison, quand vous recevez le colis. Rien à payer en ligne.' },
+                    { q: 'Vous livrez où ?', a: 'Partout en Algérie, dans les 69 wilayas. Livraison estimée en 1 à 2 jours.' },
+                    { q: 'Et si un livre est abîmé ?', a: 'On le reprend, sans limite de temps.' },
+                ],
+            },
+            final: {
+                title: 'Offrez-lui ses premiers classiques. Ceux qu’on n’oublie jamais.',
+                cta: 'Je commande le pack',
+                background: 'plain',
+            },
+            stickyLabel: 'Mes Premiers Classiques',
+            stickyCta: 'Commander',
+        },
+    },
     37: {
         packPhoto: classiquesPack,
         hideCoverThumbs: true,

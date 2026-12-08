@@ -11,6 +11,8 @@ import PackCardCompact from '../components/common/PackCardCompact';
 import PackBooksPopup from '../components/common/PackBooksPopup';
 import PackHeroImage from '../components/common/PackHeroImage';
 import PackLanding from '../components/packs/PackLanding';
+import StoryHero from '../components/packs/storybook/StoryHero';
+import StorybookLanding from '../components/packs/storybook/StorybookLanding';
 import { getPackLanding } from '../data/packLandings';
 import SeeMore from '../components/buttons/SeeMore';
 import CartConfirmationPopup from '../components/common/cartConfirmationPopup';
@@ -107,6 +109,19 @@ const PackDetails = () => {
     const [cartItem, setCartItem] = useState(null);
     const [cartPackBooks, setCartPackBooks] = useState([]);
     const [showCartPopup, setShowCartPopup] = useState(false);
+
+    // The first "order" button: the sales page's sticky bar shows up once it has left the screen
+    const [heroCtaEl, setHeroCtaEl] = useState(null);
+    const [heroCtaVisible, setHeroCtaVisible] = useState(true);
+    useEffect(() => {
+        if (!heroCtaEl) return undefined;
+        const io = new IntersectionObserver(([entry]) => setHeroCtaVisible(entry.isIntersecting));
+        io.observe(heroCtaEl);
+        return () => io.disconnect();
+    }, [heroCtaEl]);
+
+    // A sales page is known from the URL: its main picture can start loading before the pack data
+    const earlyLanding = getPackLanding(id, i18n.language);
 
     // Load the pack
     useEffect(() => {
@@ -246,6 +261,11 @@ const PackDetails = () => {
     if (loading) {
         return (
             <main className="w-full max-w-[100vw] overflow-x-hidden">
+                {(earlyLanding?.packPhotoNight || earlyLanding?.packPhoto) && (
+                    <Helmet>
+                        <link rel="preload" as="image" href={earlyLanding.packPhotoNight || earlyLanding.packPhoto} fetchPriority="high" />
+                    </Helmet>
+                )}
                 <div className="min-h-screen bg-white">
                     <Navbar />
                     <div className="h-20"></div>
@@ -282,14 +302,18 @@ const PackDetails = () => {
         );
     }
 
+    const landing = getPackLanding(pack.id, i18n.language);
+    const hero = landing?.hero;
+    // A "bedtime story" page draws its own top and sections (components/packs/storybook)
+    const storybook = landing?.look === 'conte' && hero;
     const title = plainText(pack.title);
-    const metaDescription = pack.description
-        ? plainText(pack.description).slice(0, 155)
-        : t('packDetails.metaDescription', { title, count: pack.books.length });
+    const pageTitle = landing?.seo?.title || `${title} | Esprit Livre`;
+    const metaDescription = landing?.seo?.description
+        || (pack.description
+            ? plainText(pack.description).slice(0, 155)
+            : t('packDetails.metaDescription', { title, count: pack.books.length }));
     const pageUrl = `https://espritlivre.com/packs/${pack.id}`;
     const bookCountLabel = `${pack.books.length} ${pack.books.length === 1 ? t('packBooksPopup.book') : t('packBooksPopup.books')}`;
-    const landing = getPackLanding(pack.id, i18n.language);
-
     const badgeIconClass = 'w-6 h-6 text-[#b58929]';
     const badges = [
         { icon: <HandCoins className={badgeIconClass} strokeWidth={1.75} />, label: t('packDetails.badges.cashOnDelivery') },
@@ -300,14 +324,16 @@ const PackDetails = () => {
     return (
         <main className="w-full max-w-[100vw] overflow-x-hidden">
             <Helmet>
-                <title>{`${title} | Esprit Livre`}</title>
+                <title>{pageTitle}</title>
                 <meta name="description" content={metaDescription} />
                 <link rel="canonical" href={pageUrl} />
-                <meta property="og:title" content={`${title} | Esprit Livre`} />
+                <meta property="og:title" content={pageTitle} />
                 <meta property="og:description" content={metaDescription} />
                 <meta property="og:url" content={pageUrl} />
                 <meta property="og:type" content="product" />
-                {(pack.photoUrl || pack.books[0]) && (
+                {landing?.packPhoto ? (
+                    <meta property="og:image" content={new URL(landing.packPhoto, 'https://espritlivre.com').href} />
+                ) : (pack.photoUrl || pack.books[0]) && (
                     <meta
                         property="og:image"
                         content={pack.photoUrl ? `https://api.espritlivre.com/api/book-packs/${pack.id}/cover` : `https://api.espritlivre.com/api/books/${pack.books[0].id}/cover`}
@@ -319,7 +345,20 @@ const PackDetails = () => {
                 <Navbar />
                 <div className="h-20"></div>
 
-                <section className="w-full section-spacing">
+                {storybook ? (
+                    <StoryHero
+                        landing={landing}
+                        title={title}
+                        priceLabel={`${formatDA(pack.packPrice)} DA`}
+                        onAddToCart={handleAddThisPack}
+                        ctaRef={setHeroCtaEl}
+                        books={pack.books}
+                        onShowContent={() => setShowContent(true)}
+                        onBack={() => navigate(-1)}
+                        backLabel={t('aria.back')}
+                    />
+                ) : (
+                <section className="w-full section-spacing" style={hero && landing.theme?.page ? { background: landing.theme.page } : undefined}>
                     <div className="container-main container-padding md:px-fluid-md">
                         <button
                             onClick={() => navigate(-1)}
@@ -331,16 +370,45 @@ const PackDetails = () => {
 
                         <div className="flex flex-col md:flex-row gap-fluid-md md:gap-fluid-lg items-start max-w-6xl mx-auto">
                             {/* Pack picture: its photo (or the 3D shelf), opens the pack's content */}
-                            <div className="w-full max-w-[420px] mx-auto md:mx-0 md:w-[44%] md:max-w-none flex-shrink-0">
+                            {/* A sales page's top keeps the picture under 40% of a phone screen's height */}
+                            <div className={`w-full mx-auto md:mx-0 md:w-[44%] md:max-w-none flex-shrink-0 ${hero ? 'max-w-[min(420px,40svh)]' : 'max-w-[420px]'}`}>
                                 <PackHeroImage
                                     photoUrl={landing?.packPhoto || pack.photoUrl}
+                                    alt={landing?.packPhotoAlt}
                                     books={pack.books}
                                     title={title}
                                     onClick={() => setShowContent(true)}
                                 />
                             </div>
 
-                            {/* Pack information */}
+                            {hero ? (
+                                <div
+                                    className="flex flex-col flex-1 min-w-0 w-full md:pt-4 font-['Poppins']"
+                                    style={{ '--hero-ink': landing.theme?.ink || '#1c2d55', '--hero-cta': landing.theme?.cta || '#EE0027', '--hero-cta-hover': landing.theme?.ctaHover || '#d00022' }}
+                                >
+                                    <p className="text-[var(--hero-ink)]/70 text-sm md:text-base font-medium mb-2">{title}</p>
+                                    <h1
+                                        className="text-[var(--hero-ink)] text-[2.1rem] leading-[1.1] md:text-[3.4rem] md:leading-[1.05] font-semibold"
+                                        style={{ fontFamily: landing.theme?.heading || 'inherit' }}
+                                    >
+                                        {hero.title}
+                                    </h1>
+                                    <p className="text-[var(--hero-ink)]/85 text-base md:text-lg leading-relaxed mt-3 md:mt-5 max-w-xl">{hero.subtitle}</p>
+                                    <p className="text-[var(--hero-ink)] font-extrabold text-[1.9rem] md:text-[2.2rem] leading-none mt-5 md:mt-7">
+                                        {formatDA(pack.packPrice)} DA
+                                    </p>
+                                    <button
+                                        ref={setHeroCtaEl}
+                                        type="button"
+                                        onClick={handleAddThisPack}
+                                        className="mt-4 w-full md:w-auto md:self-start h-14 px-4 md:px-8 rounded-xl bg-[var(--hero-cta)] hover:bg-[var(--hero-cta-hover)] active:scale-[0.99] text-white font-bold text-base inline-flex items-center justify-center gap-2 shadow-lg shadow-black/15 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--hero-cta)]/30"
+                                    >
+                                        <ShoppingCart className="w-5 h-5" />
+                                        {hero.cta}
+                                    </button>
+                                    <p className="text-[var(--hero-ink)]/75 text-sm mt-3 text-center md:text-left">{hero.note}</p>
+                                </div>
+                            ) : (
                             <div className="flex flex-col gap-fluid-sm flex-1 min-w-0 w-full">
                                 <div>
                                     <h1 className="font-['Poppins'] font-bold text-[#1c2d55] text-fluid-h1to2 leading-tight mb-1">
@@ -414,6 +482,7 @@ const PackDetails = () => {
                                         {t('bookDetails.estimatedDelivery')}
                                     </p>
                                     <button
+                                        ref={setHeroCtaEl}
                                         onClick={handleAddThisPack}
                                         className="w-full bg-[#ee0027] hover:bg-[#d00022] text-white font-['Poppins'] font-extrabold text-sm rounded-md py-3 px-4 flex items-center justify-center gap-2 transition-colors"
                                     >
@@ -432,11 +501,23 @@ const PackDetails = () => {
                                     ))}
                                 </div>
                             </div>
+                            )}
                         </div>
                     </div>
                 </section>
+                )}
 
-                {landing && (
+                {storybook && (
+                    <StorybookLanding
+                        landing={landing}
+                        priceLabel={`${formatDA(pack.packPrice)} DA`}
+                        bookCountLabel={bookCountLabel}
+                        onAddToCart={handleAddThisPack}
+                        heroCtaVisible={heroCtaVisible}
+                    />
+                )}
+
+                {landing && !storybook && (
                     <PackLanding
                         landing={landing}
                         books={pack.books}
@@ -445,6 +526,7 @@ const PackDetails = () => {
                         priceLabel={`${formatDA(pack.packPrice)} DA`}
                         bookCountLabel={bookCountLabel}
                         onAddToCart={handleAddThisPack}
+                        heroCtaVisible={heroCtaVisible}
                     />
                 )}
 

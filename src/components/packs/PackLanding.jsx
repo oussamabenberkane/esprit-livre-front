@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import {
     Search, BookOpen, Gift, HandCoins, Truck, ShieldCheck, ShoppingCart, ChevronDown, Check,
-    Heart, MapPin, Library, Gem, Feather, RotateCcw,
+    Heart, MapPin, Library, Gem, Feather, RotateCcw, Moon, Sparkles, PhoneCall, Quote,
 } from 'lucide-react';
 import { useCart } from '../../contexts/CartContext';
 import { MotionDiv, reveal } from './landingMotion';
@@ -11,6 +11,7 @@ import { BookStories, Trio } from './PackLandingStories';
 const ICONS = {
     search: Search, book: BookOpen, gift: Gift, cash: HandCoins, truck: Truck, shield: ShieldCheck,
     heart: Heart, map: MapPin, library: Library, gem: Gem, feather: Feather, returns: RotateCcw,
+    moon: Moon, sparkles: Sparkles, phone: PhoneCall,
 };
 
 // Colors and fonts of a landing; packs can override them (data/packLandings.js)
@@ -24,6 +25,9 @@ const DEFAULT_THEME = {
     body: '#4b5567',
     serif: "'Georgia', serif",
     fontHref: null,
+    cta: '#EE0027',
+    ctaHover: '#d00022',
+    page: null,
 };
 
 const plainTitle = (s = '') => s.replace(/\*+/g, '').replace(/\s+/g, ' ').trim();
@@ -35,7 +39,7 @@ const CtaButton = ({ onClick, children, className = '' }) => (
     <button
         type="button"
         onClick={onClick}
-        className={`inline-flex items-center justify-center gap-2 h-14 px-8 rounded-xl bg-[#EE0027] hover:bg-[#d00022] active:scale-[0.99] text-white font-['Poppins'] font-bold text-base shadow-lg shadow-[#EE0027]/25 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[#EE0027]/30 ${className}`}
+        className={`inline-flex items-center justify-center gap-2 h-14 px-8 rounded-xl bg-[var(--l-cta)] hover:bg-[var(--l-cta-hover)] active:scale-[0.99] text-white font-['Poppins'] font-bold text-base shadow-lg shadow-black/15 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--l-cta)]/30 ${className}`}
     >
         <ShoppingCart className="w-5 h-5" />
         {children}
@@ -51,10 +55,16 @@ const SectionTitle = ({ children, className = '' }) => (
 /**
  * Sales sections of a pack page, plus a sticky "add to cart" bar on phones. Every section is optional
  * and shown only when its content exists in data/packLandings.js, in this order:
- * hook, intro, story, books, bookStories, trio, contents, reasons, moments, steps, trust, faq, final.
+ * hook, intro, story, books, values, reviews, emotion, bookStories, trio, contents, reasons, moments, steps, trust, faq, final.
+ * heroCtaVisible: whether the page's first "order" button is on screen; the sticky bar waits until it is not.
  */
-export default function PackLanding({ landing, books = [], packPrice, originalPrice, priceLabel, bookCountLabel, onAddToCart }) {
-    const { images = {}, hook, intro, story, books: bookPitches, bookStories, trio, contents, reasons, moments, steps, trust, faq, final, stickyCta } = landing;
+export default function PackLanding({ landing, books = [], packPrice, originalPrice, priceLabel, bookCountLabel, onAddToCart, heroCtaVisible = false }) {
+    const {
+        images = {}, hook, intro, story, books: bookPitches, values, reviews, emotion, bookStories, trio, contents, reasons, moments, steps, trust, faq, final,
+        stickyCta, stickyLabel,
+    } = landing;
+    // Text under section titles: 16px on phones for the pages that ask for it
+    const smallText = landing.largeText ? 'text-base' : 'text-sm';
     const theme = { ...DEFAULT_THEME, ...(landing.theme || {}) };
     const perBook = contents?.perBook && books.length ? Math.round(packPrice / books.length) : null;
     const bookById = Object.fromEntries(books.map((b) => [String(b.id), b]));
@@ -85,7 +95,7 @@ export default function PackLanding({ landing, books = [], packPrice, originalPr
         };
     }, []);
 
-    const showBar = inLanding && !finalVisible && cartEmpty;
+    const showBar = inLanding && !heroCtaVisible && !finalVisible && cartEmpty;
 
     const themeVars = {
         '--l-ink': theme.ink,
@@ -97,6 +107,9 @@ export default function PackLanding({ landing, books = [], packPrice, originalPr
         '--l-body': theme.body,
         '--l-heading': theme.heading || "'Poppins', sans-serif",
         '--l-serif': theme.serif,
+        '--l-cta': theme.cta,
+        '--l-cta-hover': theme.ctaHover,
+        ...(theme.page ? { background: theme.page } : {}),
     };
 
     return (
@@ -231,6 +244,72 @@ export default function PackLanding({ landing, books = [], packPrice, originalPr
                 </section>
             )}
 
+            {/* Values: one small picture and one sentence per book */}
+            {values && (
+                <section className="bg-[var(--l-soft)] py-12 md:py-20">
+                    <div className="max-w-3xl mx-auto px-5 md:px-10">
+                        <SectionTitle className="mb-7 md:mb-10 md:text-center">{values.title}</SectionTitle>
+                        <ul className="space-y-5 md:space-y-7">
+                            {values.items.map((item) => (
+                                <li key={item.value} className="flex items-center gap-4 md:gap-6">
+                                    <img
+                                        src={images[item.image]}
+                                        alt={item.alt}
+                                        width="104"
+                                        height="104"
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="w-[104px] h-[104px] md:w-32 md:h-32 rounded-2xl object-cover flex-shrink-0 shadow-[0_6px_18px_-8px_rgba(27,42,74,0.45)]"
+                                    />
+                                    <p className="text-[var(--l-body)] text-base md:text-lg leading-relaxed pt-0.5">
+                                        <cite className="not-italic font-semibold text-[var(--l-ink)]" style={{ fontFamily: 'var(--l-serif)' }}>{item.book}</cite>
+                                        {' : '}
+                                        <strong className="font-bold text-[var(--l-ink)]">{item.value}</strong>. {item.text}
+                                    </p>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </section>
+            )}
+
+            {/* Parents' reviews: shown only when real ones are filled in */}
+            {reviews?.items?.length > 0 && (
+                <section className="max-w-5xl mx-auto px-5 md:px-10 py-12 md:py-20">
+                    <SectionTitle className="mb-7 md:mb-10 md:text-center">{reviews.title}</SectionTitle>
+                    <div className={`grid gap-4 md:gap-6 ${gridCols(reviews.items.length)}`}>
+                        {reviews.items.map((r) => (
+                            <figure key={`${r.name}-${r.wilaya}`} className="bg-white rounded-2xl p-5 md:p-6 border border-black/[0.06]">
+                                <Quote className="w-6 h-6 text-[var(--l-gold)] mb-2" aria-hidden="true" />
+                                <blockquote className="text-[var(--l-ink)] text-base leading-relaxed">{r.text}</blockquote>
+                                <figcaption className="text-[var(--l-muted)] text-sm mt-3">
+                                    {r.name}, {r.wilaya}
+                                </figcaption>
+                            </figure>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {/* Emotion: a low picture band on phones (a quarter of the screen at most), then the words */}
+            {emotion && (
+                <section className="max-w-5xl mx-auto px-5 md:px-10 py-12 md:py-20 md:grid md:grid-cols-[0.9fr_1.1fr] md:gap-14 md:items-center">
+                    <img
+                        src={images[emotion.image]}
+                        alt={emotion.alt}
+                        width="800"
+                        height="993"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-[25svh] md:h-auto md:max-h-[520px] md:aspect-[4/5] object-cover rounded-2xl mb-6 md:mb-0"
+                        style={{ objectPosition: emotion.position || 'center' }}
+                    />
+                    <p className="text-[var(--l-ink)] text-xl leading-[1.55] md:text-[1.7rem] md:leading-[1.5]" style={{ fontFamily: 'var(--l-serif)' }}>
+                        {emotion.text}
+                    </p>
+                </section>
+            )}
+
             {bookStories && <BookStories section={bookStories} books={books} />}
             {trio && <Trio section={trio} />}
 
@@ -272,8 +351,33 @@ export default function PackLanding({ landing, books = [], packPrice, originalPr
                 </section>
             )}
 
+            {/* Reasons as a short list: icon on the left, a few words on the right */}
+            {reasons && reasons.layout === 'list' && (
+                <section className="bg-[var(--l-soft)] py-12 md:py-20">
+                    <div className="max-w-5xl mx-auto px-5 md:px-10">
+                        <SectionTitle className="mb-7 md:mb-10 md:text-center">{reasons.title}</SectionTitle>
+                        <ul className="grid gap-6 md:grid-cols-2 md:gap-x-14 md:gap-y-10">
+                            {reasons.items.map((item) => {
+                                const Icon = ICONS[item.icon] || BookOpen;
+                                return (
+                                    <li key={item.title} className="flex items-start gap-4">
+                                        <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[var(--l-dark)] text-[var(--l-gold)] flex-shrink-0">
+                                            <Icon className="w-5 h-5" aria-hidden="true" />
+                                        </span>
+                                        <div>
+                                            <h3 className="font-bold text-[var(--l-ink)] text-lg leading-snug">{item.title}</h3>
+                                            <p className={`text-[var(--l-body)] ${smallText} leading-relaxed mt-1`}>{item.text}</p>
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                </section>
+            )}
+
             {/* Reasons */}
-            {reasons && (
+            {reasons && reasons.layout !== 'list' && (
                 <section className={`${bookPitches ? '' : 'bg-[var(--l-soft)]'} py-14 md:py-20`}>
                     <div className="max-w-6xl mx-auto px-5 md:px-10">
                         <MotionDiv {...reveal}>
@@ -288,7 +392,7 @@ export default function PackLanding({ landing, books = [], packPrice, originalPr
                                             <Icon className="w-6 h-6" />
                                         </span>
                                         <h3 className="font-bold text-[var(--l-ink)] text-lg mb-2">{item.title}</h3>
-                                        <p className="text-[var(--l-body)] text-sm leading-relaxed">{item.text}</p>
+                                        <p className={`text-[var(--l-body)] ${smallText} leading-relaxed`}>{item.text}</p>
                                     </MotionDiv>
                                 );
                             })}
@@ -383,7 +487,7 @@ export default function PackLanding({ landing, books = [], packPrice, originalPr
 
             {/* Reassurance */}
             {trust && !trust.compact && (
-                <section className="max-w-6xl mx-auto px-5 md:px-10 pb-14 md:pb-20">
+                <section className={`max-w-6xl mx-auto px-5 md:px-10 pb-14 md:pb-20 ${landing.largeText ? 'pt-12 md:pt-16' : ''}`}>
                     <MotionDiv {...reveal} className="bg-[var(--l-dark)] text-white rounded-2xl px-6 py-8 md:px-10 md:py-10">
                         <h2 className="font-bold text-xl md:text-2xl text-center mb-8">{trust.title}</h2>
                         <div className={`grid gap-6 ${trust.items.length >= 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
@@ -394,7 +498,7 @@ export default function PackLanding({ landing, books = [], packPrice, originalPr
                                         <Icon className="w-9 h-9 text-[var(--l-gold)] flex-shrink-0" />
                                         <div>
                                             <p className="font-semibold text-base">{item.title}</p>
-                                            <p className="text-white/70 text-sm">{item.text}</p>
+                                            <p className={`text-white/75 ${smallText}`}>{item.text}</p>
                                         </div>
                                     </div>
                                 );
@@ -415,7 +519,7 @@ export default function PackLanding({ landing, books = [], packPrice, originalPr
                                     {item.q}
                                     <ChevronDown className="w-5 h-5 text-[var(--l-muted)] flex-shrink-0 transition-transform group-open:rotate-180" />
                                 </summary>
-                                <p className="text-[var(--l-body)] text-sm leading-relaxed mt-2">{item.a}</p>
+                                <p className={`text-[var(--l-body)] ${smallText} leading-relaxed mt-2`}>{item.a}</p>
                             </details>
                         ))}
                     </div>
@@ -459,14 +563,15 @@ export default function PackLanding({ landing, books = [], packPrice, originalPr
             >
                 <div className="flex items-center gap-3">
                     <div className="flex-1 min-w-0">
+                        {stickyLabel && <p className="text-[var(--l-ink)] text-sm font-semibold truncate mb-1">{stickyLabel}</p>}
                         <p className="font-extrabold text-[var(--l-price)] text-xl leading-none">{priceLabel}</p>
-                        {bookCountLabel && <p className="text-[var(--l-muted)] text-xs mt-1">{bookCountLabel}</p>}
+                        {!stickyLabel && bookCountLabel && <p className="text-[var(--l-muted)] text-xs mt-1">{bookCountLabel}</p>}
                     </div>
                     <button
                         type="button"
                         onClick={onAddToCart}
                         tabIndex={showBar ? 0 : -1}
-                        className="inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-[#EE0027] active:bg-[#d00022] text-white font-bold text-sm shadow-md"
+                        className="inline-flex items-center justify-center gap-2 h-12 px-4 rounded-xl bg-[var(--l-cta)] active:bg-[var(--l-cta-hover)] text-white font-bold text-sm shadow-md"
                     >
                         <ShoppingCart className="w-4 h-4" />
                         {stickyCta}

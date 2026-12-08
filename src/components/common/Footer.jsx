@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Instagram } from 'lucide-react';
+import { Facebook, Instagram } from 'lucide-react';
 
 export default function Footer() {
     const { t } = useTranslation();
@@ -21,13 +21,22 @@ export default function Footer() {
                         </h3>
                         <div className="flex justify-center gap-6">
                             <a
-                                href="https://www.instagram.com/espritlivre"
+                                href="https://www.instagram.com/esprit_livre_dz/"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-[#1E40AF] hover:text-blue-700 transition-colors"
                                 aria-label="Instagram"
                             >
                                 <Instagram size={32} strokeWidth={1.5} />
+                            </a>
+                            <a
+                                href="https://www.facebook.com/espritlivrecompte"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#1E40AF] hover:text-blue-700 transition-colors"
+                                aria-label="Facebook"
+                            >
+                                <Facebook size={32} strokeWidth={1.5} />
                             </a>
                         </div>
                     </div>

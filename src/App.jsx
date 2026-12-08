@@ -29,6 +29,8 @@ const SalePage = lazy(() => import('./pages/SalePage.jsx'));
 const TestPage = lazy(() => import('./pages/TestPage.jsx'));
 const NotFound404 = lazy(() => import('./pages/NotFound404.jsx'));
 const AccountDeactivated = lazy(() => import('./pages/AccountDeactivated.jsx'));
+const OrderThankYouPage = lazy(() => import('./pages/OrderThankYouPage.jsx'));
+const NewsletterLinkPage = lazy(() => import('./pages/NewsletterLinkPage.jsx'));
 
 function PixelTracker() {
   const location = useLocation();
@@ -86,6 +88,14 @@ function App() {
 
           {/* Cart and checkout page */}
           <Route path="/cart" element={<CartCheckoutPage />} />
+
+          {/* Thank-you page after an order (guests and customers) */}
+          <Route path="/commande/merci" element={<OrderThankYouPage />} />
+
+          {/* Newsletter links from e-mails */}
+          <Route path="/newsletter/confirmer" element={<NewsletterLinkPage mode="confirm" />} />
+          <Route path="/newsletter/rejoindre" element={<NewsletterLinkPage mode="rejoin" />} />
+          <Route path="/newsletter/desabonnement" element={<NewsletterLinkPage mode="unsubscribe" />} />
 
           {/* Favorites page */}
           <Route path="/favorites" element={<Favorites />} />

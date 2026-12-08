@@ -756,7 +756,11 @@
     "sections": {
       "privacy": {
         "title": "Privacy Policy",
-        "body": "Esprit Livre is committed to protecting the confidentiality of your personal data. Information collected during your order (first name, last name, address, phone number) is used solely for processing and delivering your order. Your data is never sold or shared with third parties for commercial purposes. You may request the modification or deletion of your data at any time by contacting us directly."
+        "body": "Esprit Livre is committed to protecting the confidentiality of your personal data. Information collected during your order (first name, last name, address, phone number, e-mail address if you give it) is used to process and deliver your order. It is used to send you our new releases and offers only if you agreed to it (see \"New releases and offers\"). Your data is never sold or shared with third parties for commercial purposes. You may request the modification or deletion of your data at any time by contacting us directly."
+      },
+      "newsletter": {
+        "title": "New releases and offers",
+        "body": "If you agree, on the thank-you page after an order or from a link we send you, we send you our new releases and customer-only offers, on WhatsApp and/or by e-mail, one message a week at most. Your agreement is never pre-selected: it takes a click from you, and for e-mail a second click in the confirmation message. We keep proof of this agreement (date, page, text shown, related order). E-mails may be sent through an e-mail sending provider, which uses your data for that purpose only. You can stop at any time: reply STOP on WhatsApp, click the unsubscribe link at the bottom of any e-mail, or write to us. Without a new agreement from you, this marketing data is deleted 3 years after our last exchange."
       },
       "returns": {
         "title": "Return & Refund Policy",
@@ -817,6 +821,155 @@
       "cashOnDelivery": "Cash on delivery",
       "wilayas": "Delivery to 69 wilayas",
       "returns": "Guaranteed returns"
+    }
+  },
+  "thankYou": {
+    "pageTitle": "Thank you for your order | Esprit Livre",
+    "home": "Esprit Livre, back to the home page",
+    "title": "Thank you, {{name}}",
+    "titleNoName": "Thank you",
+    "registered": "Your order {{number}} has been received.",
+    "currency": "DA",
+    "steps": {
+      "title": "What happens next",
+      "received": "Received",
+      "call": "Confirmation call",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "callNote": "We will call you today to confirm. Keep your phone close."
+    },
+    "recap": {
+      "title": "Your order",
+      "total": "Total",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "more_one": "and {{count}} more item",
+      "more_other": "and {{count}} more items",
+      "cod": "Cash on delivery"
+    },
+    "offer": {
+      "badge": "For our customers only",
+      "title": "Our new releases, at a reduced price, for you first",
+      "benefits": {
+        "price": "A reduced price on every new release, lower than on the site",
+        "first": "You hear about them before anyone else",
+        "rhythm": "One message a week at most, unsubscribe in one click"
+      },
+      "toNumber": "to",
+      "editNumber": "change",
+      "phoneLabel": "Your WhatsApp number",
+      "phoneSave": "Save",
+      "phoneHelp": "We will confirm this number during our call.",
+      "phoneInvalid": "Enter an Algerian mobile number, for example 0550 12 34 56.",
+      "emailLabel": "Your e-mail address",
+      "emailInvalid": "Check the e-mail address, for example name@example.com.",
+      "sending": "One moment…",
+      "noThanks": "No thanks",
+      "privacy": "Privacy policy",
+      "error": "We could not save your subscription. Check your connection and try again.",
+      "errorTooMany": "Too many attempts in a short time. Try again in a few minutes.",
+      "doneTitle": "Done, {{name}}.",
+      "doneTitleNoName": "Done.",
+      "notedTitle": "Noted, {{name}}.",
+      "notedTitleNoName": "Noted.",
+      "alreadyTitle": "You already receive our new releases",
+      "doneBody": "You will receive our next new releases at a reduced price.",
+      "whatsappDone": "On WhatsApp: you are subscribed.",
+      "whatsappPending": "On WhatsApp: we will confirm your number during our call.",
+      "emailPending": "By e-mail: open the message we just sent and click the link to confirm.",
+      "emailDone": "By e-mail: you are subscribed.",
+      "declined": "All right, you will not receive any message from us.",
+      "changeMind": "Actually, I want the new releases"
+    },
+    "account": {
+      "question": "Want to follow your order from your phone?",
+      "link": "Create an account"
+    },
+    "more": {
+      "title": "You may also like"
+    },
+    "continue": "Continue shopping"
+  },
+  "newsletterLink": {
+    "pageTitle": "Esprit Livre new releases",
+    "working": "One moment…",
+    "error": {
+      "title": "This link does not work",
+      "body": "Check your connection and open the link again from the e-mail. If it keeps failing, write to us from the Customer service page."
+    },
+    "confirm": {
+      "DONE": {
+        "title": "Subscription confirmed",
+        "body": "You will receive our next new releases at a reduced price, before anyone else. One message a week at most."
+      },
+      "ALREADY_DONE": {
+        "title": "Already confirmed",
+        "body": "Your address already receives our new releases. Nothing else to do."
+      },
+      "EXPIRED": {
+        "title": "This link has expired",
+        "body": "The confirmation link is valid for 7 days. You can subscribe again after your next order."
+      },
+      "REFUSED": {
+        "title": "You unsubscribed",
+        "body": "This address was unsubscribed after the link was sent, so we did not subscribe it. You can subscribe again after your next order."
+      },
+      "INVALID": {
+        "title": "This link does not work",
+        "body": "It is incomplete or no longer exists. Open it again from the e-mail, without changing it."
+      },
+      "error": {
+        "title": "This link does not work",
+        "body": "Check your connection and open the link again from the e-mail."
+      }
+    },
+    "unsubscribe": {
+      "DONE": {
+        "title": "You are unsubscribed",
+        "body": "You will no longer receive messages from us on this channel. Your orders are not affected."
+      },
+      "ALREADY_DONE": {
+        "title": "Already unsubscribed",
+        "body": "You no longer receive messages from us on this channel."
+      },
+      "INVALID": {
+        "title": "This link does not work",
+        "body": "It is incomplete or no longer exists. To unsubscribe, write to us from the Customer service page."
+      },
+      "error": {
+        "title": "Unsubscribing did not work",
+        "body": "Check your connection and open the link again from the e-mail."
+      }
+    },
+    "rejoin": {
+      "ask": {
+        "title": "Our new releases, at a reduced price, for you first",
+        "body": "You have ordered from Esprit Livre before. Receive our new releases by e-mail at a reduced price, lower than on the site, before anyone else. One message a week at most, unsubscribe in one click."
+      },
+      "DONE": {
+        "title": "Done",
+        "body": "You will receive our next new releases at a reduced price."
+      },
+      "ALREADY_DONE": {
+        "title": "You are already subscribed",
+        "body": "Your address already receives our new releases. Nothing else to do."
+      },
+      "EXPIRED": {
+        "title": "This link has expired",
+        "body": "This personal link was valid for 60 days. You can subscribe after your next order."
+      },
+      "REFUSED": {
+        "title": "You unsubscribed",
+        "body": "You asked us to stop writing to you, and we respect that. You can subscribe again after your next order."
+      },
+      "INVALID": {
+        "title": "This link does not work",
+        "body": "It is incomplete or no longer exists. Open it again from the e-mail, without changing it."
+      },
+      "error": {
+        "title": "Subscribing did not work",
+        "body": "Check your connection and try again from the e-mail."
+      }
     }
   }
 }

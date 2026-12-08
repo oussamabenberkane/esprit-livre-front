@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Minus, Plus, Trash2, ExternalLink, ShoppingBag, ChevronDown, Home, MapPin, Truck, X, Package, LogIn, Gift } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, Trash2, ExternalLink, ShoppingBag, ChevronDown, Home, MapPin, Truck, X, Package } from 'lucide-react';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import PackBooksPopup from '../components/common/PackBooksPopup';
@@ -14,170 +14,11 @@ import { useCart } from '../contexts/CartContext';
 import { getBookCoverUrl } from '../utils/imageUtils';
 import { buildOrderPayload, createOrder, calculateDeliveryFee } from '../services/order.service';
 import { getUserProfile } from '../services/user.service';
-import { isAuthenticated, saveRedirectUrl } from '../services/authService';
+import { isAuthenticated } from '../services/authService';
+import { buildLastOrder, saveLastOrder } from '../utils/lastOrder';
 import { PROVIDER_API_TO_DISPLAY, PROVIDER_DISPLAY_TO_API, getAvailableProviders, isZrAvailableForWilaya } from '../constants/orderEnums';
 import wilayaData, { wilayaNumbers } from '../utils/wilayaData';
 import { trackInitiateCheckout, trackPurchase, setPixelUserData, getOrderTrackingFields } from '../services/pixel.service';
-
-// Order Tracking Prompt Popup Component
-function OrderTrackingPrompt({ isOpen, onSignIn, onLater }) {
-  const { t } = useTranslation();
-  const [showMarketing, setShowMarketing] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      const timer = setTimeout(() => setShowMarketing(true), 1000);
-      return () => clearTimeout(timer);
-    } else {
-      setShowMarketing(false);
-    }
-  }, [isOpen]);
-
-  if (!isOpen) return null;
-
-  return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-40"
-        onClick={onLater}
-      />
-
-      {/* Popup Container */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onLater}>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Thank You Section */}
-          <div className="px-6 pt-8 pb-5 text-center">
-            {/* Animated Checkmark */}
-            <div className="mx-auto mb-4 w-16 h-16">
-              <svg className="w-16 h-16" viewBox="0 0 64 64">
-                <circle
-                  className="order-success-circle"
-                  cx="32" cy="32" r="28"
-                  fill="none"
-                  stroke="#10B981"
-                  strokeWidth="2.5"
-                />
-                <path
-                  className="order-success-check"
-                  d="M20 33 L28 41 L44 25"
-                  fill="none"
-                  stroke="#10B981"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-
-            <h3 className="text-[#00417a] font-semibold text-fluid-h2 mb-1">
-              {t('cart.orderConfirmedTitle')}
-            </h3>
-            <p className="text-gray-500 text-fluid-small">
-              {t('cart.orderConfirmedSubtitle')}
-            </p>
-          </div>
-
-          {/* Marketing Section - reveals after thank you */}
-          <AnimatePresence>
-            {showMarketing && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <div className="px-6 pt-5 pb-6 border-t border-gray-100 bg-gradient-to-b from-blue-50/60 to-white">
-                  {/* Marketing Hook */}
-                  <p className="text-[#00417a] font-medium text-fluid-body text-center mb-4 leading-relaxed">
-                    {t('cart.accountPitchMessage')}
-                  </p>
-
-                  {/* Benefits */}
-                  <div className="space-y-2.5 mb-5">
-                    <motion.div
-                      initial={{ opacity: 0, x: -12 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.15, duration: 0.35 }}
-                      className="flex items-center gap-2.5"
-                    >
-                      <div className="w-7 h-7 rounded-full bg-[#00417a]/10 flex items-center justify-center flex-shrink-0">
-                        <Gift className="w-3.5 h-3.5 text-[#00417a]" />
-                      </div>
-                      <span className="text-gray-700 text-fluid-small">
-                        {t('cart.accountBenefit1')}
-                      </span>
-                    </motion.div>
-
-                    <motion.div
-                      initial={{ opacity: 0, x: -12 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.3, duration: 0.35 }}
-                      className="flex items-center gap-2.5"
-                    >
-                      <div className="w-7 h-7 rounded-full bg-[#00417a]/10 flex items-center justify-center flex-shrink-0">
-                        <Package className="w-3.5 h-3.5 text-[#00417a]" />
-                      </div>
-                      <span className="text-gray-700 text-fluid-small">
-                        {t('cart.accountBenefit2')}
-                      </span>
-                    </motion.div>
-                  </div>
-
-                  {/* CTA Button */}
-                  <motion.button
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4, duration: 0.3 }}
-                    onClick={onSignIn}
-                    className="w-full bg-[#EE0027] hover:bg-[#d4183d] active:scale-[0.98] text-white py-3 rounded-xl font-semibold text-fluid-body transition-all"
-                  >
-                    {t('cart.createAccountButton')}
-                  </motion.button>
-
-                  {/* Later - subtle text link */}
-                  <motion.button
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.55 }}
-                    onClick={onLater}
-                    className="w-full mt-3 text-gray-400 hover:text-gray-600 text-fluid-small transition-colors py-1"
-                  >
-                    {t('cart.laterButton')}
-                  </motion.button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
-      </div>
-
-      <style jsx>{`
-        .order-success-circle {
-          stroke-dasharray: 176;
-          stroke-dashoffset: 176;
-          animation: drawCircle 0.6s ease-out 0.3s forwards;
-        }
-        .order-success-check {
-          stroke-dasharray: 40;
-          stroke-dashoffset: 40;
-          animation: drawCheck 0.35s ease-out 0.75s forwards;
-        }
-        @keyframes drawCircle {
-          to { stroke-dashoffset: 0; }
-        }
-        @keyframes drawCheck {
-          to { stroke-dashoffset: 0; }
-        }
-      `}</style>
-    </>
-  );
-}
 
 // Skeleton Loader Component
 const SkeletonLoader = () => (
@@ -1209,8 +1050,6 @@ export default function CartCheckoutPage() {
   const [selectedPackForPopup, setSelectedPackForPopup] = useState(null);
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const [orderError, setOrderError] = useState(null);
-  const [showOrderTrackingPrompt, setShowOrderTrackingPrompt] = useState(false);
-  const [pendingOrderData, setPendingOrderData] = useState(null);
   const navigate = useNavigate();
 
   // Pagination state
@@ -1355,28 +1194,18 @@ export default function CartCheckoutPage() {
       await clearCart();
       await clearPackCart();
 
-      // Check if user is authenticated
-      const userIsAuthenticated = isAuthenticated();
-
-      // Store order data for potential use after sign-in
-      setPendingOrderData({
-        orderUniqueId: createdOrder.uniqueId,
-        message: t('cart.orderSuccess') || 'Your order has been placed successfully!'
+      // Thank-you page for everyone (guests and customers). The order travels in the navigation
+      // state and sessionStorage, never in the URL. Purchase was already sent to the pixel above.
+      const lastOrder = buildLastOrder({
+        createdOrder,
+        formData,
+        cartBooks,
+        cartPacks,
+        total: createdOrder.totalAmount ?? orderPayload.totalAmount,
+        guest: !isAuthenticated(),
       });
-
-      if (!userIsAuthenticated) {
-        // Show order tracking prompt for unauthenticated users
-        setShowOrderTrackingPrompt(true);
-      } else {
-        // Authenticated users go directly to home page
-        navigate('/', {
-          state: {
-            orderSuccess: true,
-            orderUniqueId: createdOrder.uniqueId,
-            message: t('cart.orderSuccess') || 'Your order has been placed successfully!'
-          }
-        });
-      }
+      saveLastOrder(lastOrder);
+      navigate('/commande/merci', { state: { order: lastOrder } });
 
     } catch (error) {
       console.error('Order submission error:', error);
@@ -1405,32 +1234,6 @@ export default function CartCheckoutPage() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setIsSubmittingOrder(false);
-    }
-  };
-
-  // Handle sign-in action from order tracking prompt
-  const handleSignInFromPrompt = () => {
-    setShowOrderTrackingPrompt(false);
-    // Save redirect URL to orders page before navigating to auth
-    saveRedirectUrl('/orders');
-    // Navigate to auth page
-    navigate('/auth');
-  };
-
-  // Handle "Later" action from order tracking prompt
-  const handleLaterFromPrompt = () => {
-    setShowOrderTrackingPrompt(false);
-    // Redirect to home page with success message
-    if (pendingOrderData) {
-      navigate('/', {
-        state: {
-          orderSuccess: true,
-          orderUniqueId: pendingOrderData.orderUniqueId,
-          message: pendingOrderData.message
-        }
-      });
-    } else {
-      navigate('/');
     }
   };
 
@@ -1775,13 +1578,6 @@ export default function CartCheckoutPage() {
           books={selectedPackForPopup.books}
         />
       )}
-
-      {/* Order Tracking Prompt Popup */}
-      <OrderTrackingPrompt
-        isOpen={showOrderTrackingPrompt}
-        onSignIn={handleSignInFromPrompt}
-        onLater={handleLaterFromPrompt}
-      />
     </main>
   );
 }

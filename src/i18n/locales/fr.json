@@ -756,7 +756,11 @@
     "sections": {
       "privacy": {
         "title": "Politique de confidentialité",
-        "body": "Esprit Livre s'engage à protéger la confidentialité de vos données personnelles. Les informations collectées lors de votre commande (nom, prénom, adresse, numéro de téléphone) sont utilisées uniquement pour le traitement et la livraison de votre commande. Vos données ne sont jamais vendues ni partagées avec des tiers à des fins commerciales. Vous pouvez à tout moment demander la modification ou la suppression de vos données en nous contactant directement."
+        "body": "Esprit Livre s'engage à protéger la confidentialité de vos données personnelles. Les informations collectées lors de votre commande (nom, prénom, adresse, numéro de téléphone, adresse e-mail si vous la donnez) servent au traitement et à la livraison de votre commande. Elles ne servent à vous envoyer nos nouveautés et nos offres que si vous l'avez accepté (voir « Nouveautés et offres »). Vos données ne sont jamais vendues ni partagées avec des tiers à des fins commerciales. Vous pouvez à tout moment demander la modification ou la suppression de vos données en nous contactant directement."
+      },
+      "newsletter": {
+        "title": "Nouveautés et offres",
+        "body": "Si vous l'acceptez, sur la page de remerciement après une commande ou depuis un lien que nous vous envoyons, nous vous envoyons nos nouveautés et nos offres réservées aux clients, sur WhatsApp et/ou par e-mail, un message par semaine au plus. Votre accord n'est jamais pré-coché : il faut un clic de votre part, et pour l'e-mail un second clic dans le message de confirmation. Nous conservons la preuve de cet accord (date, page, texte affiché, commande liée). Les envois par e-mail peuvent passer par un prestataire d'envoi d'e-mails, qui n'utilise vos données que pour cela. Vous pouvez arrêter à tout moment : répondez STOP sur WhatsApp, cliquez sur le lien de désinscription en bas de chaque e-mail, ou écrivez-nous. Sans nouvel accord de votre part, ces données marketing sont supprimées 3 ans après notre dernier échange."
       },
       "returns": {
         "title": "Politique de retour et remboursement",
@@ -817,6 +821,155 @@
       "cashOnDelivery": "Paiement à la livraison",
       "wilayas": "Livraison 69 wilayas",
       "returns": "Retour garanti"
+    }
+  },
+  "thankYou": {
+    "pageTitle": "Merci pour votre commande | Esprit Livre",
+    "home": "Esprit Livre, retour à l'accueil",
+    "title": "Merci, {{name}}",
+    "titleNoName": "Merci",
+    "registered": "Votre commande {{number}} est bien enregistrée.",
+    "currency": "DA",
+    "steps": {
+      "title": "La suite de votre commande",
+      "received": "Reçue",
+      "call": "Appel de confirmation",
+      "shipped": "Expédiée",
+      "delivered": "Livrée",
+      "callNote": "Nous vous appelons aujourd'hui pour confirmer. Gardez votre téléphone près de vous."
+    },
+    "recap": {
+      "title": "Votre commande",
+      "total": "Total",
+      "items_one": "{{count}} article",
+      "items_other": "{{count}} articles",
+      "more_one": "et {{count}} autre article",
+      "more_other": "et {{count}} autres articles",
+      "cod": "Paiement à la livraison"
+    },
+    "offer": {
+      "badge": "Réservé à nos clients",
+      "title": "Nos nouveautés, à prix réduit, pour vous en premier",
+      "benefits": {
+        "price": "Un prix réduit sur chaque nouveauté, plus bas que sur le site",
+        "first": "Vous êtes prévenu avant tout le monde",
+        "rhythm": "Pas plus d'un message par semaine, désinscription en un clic"
+      },
+      "toNumber": "au",
+      "editNumber": "modifier",
+      "phoneLabel": "Votre numéro WhatsApp",
+      "phoneSave": "Valider",
+      "phoneHelp": "Nous confirmerons ce numéro lors de notre appel.",
+      "phoneInvalid": "Entrez un numéro de mobile algérien, par exemple 0550 12 34 56.",
+      "emailLabel": "Votre adresse e-mail",
+      "emailInvalid": "Vérifiez l'adresse e-mail, par exemple nom@exemple.com.",
+      "sending": "Un instant…",
+      "noThanks": "Non merci",
+      "privacy": "Politique de confidentialité",
+      "error": "L'inscription n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez.",
+      "errorTooMany": "Trop d'essais en peu de temps. Réessayez dans quelques minutes.",
+      "doneTitle": "C'est fait, {{name}}.",
+      "doneTitleNoName": "C'est fait.",
+      "notedTitle": "C'est noté, {{name}}.",
+      "notedTitleNoName": "C'est noté.",
+      "alreadyTitle": "Vous êtes déjà inscrit aux nouveautés",
+      "doneBody": "Vous recevrez nos prochaines nouveautés à prix réduit.",
+      "whatsappDone": "Sur WhatsApp : vous êtes inscrit.",
+      "whatsappPending": "Sur WhatsApp : nous confirmerons votre numéro lors de notre appel.",
+      "emailPending": "Par e-mail : ouvrez le message que nous venons d'envoyer et cliquez sur le lien pour confirmer.",
+      "emailDone": "Par e-mail : vous êtes inscrit.",
+      "declined": "Très bien, vous ne recevrez aucun message de notre part.",
+      "changeMind": "Finalement, je veux les nouveautés"
+    },
+    "account": {
+      "question": "Envie de suivre votre commande depuis votre téléphone ?",
+      "link": "Créer un compte"
+    },
+    "more": {
+      "title": "Vous aimerez aussi"
+    },
+    "continue": "Continuer mes achats"
+  },
+  "newsletterLink": {
+    "pageTitle": "Nouveautés Esprit Livre",
+    "working": "Un instant…",
+    "error": {
+      "title": "Ce lien ne fonctionne pas",
+      "body": "Vérifiez votre connexion et rouvrez le lien depuis l'e-mail. Si le problème continue, écrivez-nous depuis la page Service client."
+    },
+    "confirm": {
+      "DONE": {
+        "title": "Inscription confirmée",
+        "body": "Vous recevrez nos prochaines nouveautés à prix réduit, avant tout le monde. Un message par semaine au plus."
+      },
+      "ALREADY_DONE": {
+        "title": "Déjà confirmée",
+        "body": "Votre adresse est déjà inscrite aux nouveautés. Rien d'autre à faire."
+      },
+      "EXPIRED": {
+        "title": "Ce lien a expiré",
+        "body": "Le lien de confirmation est valable 7 jours. Vous pourrez vous inscrire de nouveau après votre prochaine commande."
+      },
+      "REFUSED": {
+        "title": "Vous vous êtes désinscrit",
+        "body": "Cette adresse a été désinscrite après l'envoi du lien : nous ne l'inscrivons pas. Vous pourrez vous réinscrire après votre prochaine commande."
+      },
+      "INVALID": {
+        "title": "Ce lien ne fonctionne pas",
+        "body": "Il est incomplet ou n'existe plus. Rouvrez-le depuis l'e-mail, sans le modifier."
+      },
+      "error": {
+        "title": "Ce lien ne fonctionne pas",
+        "body": "Vérifiez votre connexion et rouvrez le lien depuis l'e-mail."
+      }
+    },
+    "unsubscribe": {
+      "DONE": {
+        "title": "Vous êtes désinscrit",
+        "body": "Vous ne recevrez plus de messages de notre part sur ce canal. Vos commandes ne sont pas concernées."
+      },
+      "ALREADY_DONE": {
+        "title": "Déjà désinscrit",
+        "body": "Vous ne recevez plus de messages de notre part sur ce canal."
+      },
+      "INVALID": {
+        "title": "Ce lien ne fonctionne pas",
+        "body": "Il est incomplet ou n'existe plus. Pour vous désinscrire, écrivez-nous depuis la page Service client."
+      },
+      "error": {
+        "title": "La désinscription n'a pas abouti",
+        "body": "Vérifiez votre connexion et rouvrez le lien depuis l'e-mail."
+      }
+    },
+    "rejoin": {
+      "ask": {
+        "title": "Nos nouveautés, à prix réduit, pour vous en premier",
+        "body": "Vous avez déjà commandé chez Esprit Livre. Recevez nos nouveautés par e-mail à un prix réduit, plus bas que sur le site, avant tout le monde. Un message par semaine au plus, désinscription en un clic."
+      },
+      "DONE": {
+        "title": "C'est fait",
+        "body": "Vous recevrez nos prochaines nouveautés à prix réduit."
+      },
+      "ALREADY_DONE": {
+        "title": "Vous êtes déjà inscrit",
+        "body": "Votre adresse reçoit déjà nos nouveautés. Rien d'autre à faire."
+      },
+      "EXPIRED": {
+        "title": "Ce lien a expiré",
+        "body": "Ce lien personnel était valable 60 jours. Vous pourrez vous inscrire après votre prochaine commande."
+      },
+      "REFUSED": {
+        "title": "Vous vous êtes désinscrit",
+        "body": "Vous nous aviez demandé de ne plus vous écrire : nous respectons ce choix. Vous pourrez vous réinscrire après votre prochaine commande."
+      },
+      "INVALID": {
+        "title": "Ce lien ne fonctionne pas",
+        "body": "Il est incomplet ou n'existe plus. Rouvrez-le depuis l'e-mail, sans le modifier."
+      },
+      "error": {
+        "title": "L'inscription n'a pas abouti",
+        "body": "Vérifiez votre connexion et réessayez depuis l'e-mail."
+      }
     }
   }
 }

@@ -151,7 +151,7 @@ const RelayPointList = ({ value, onChange, provider, wilaya, error = false }) =>
       )}
       <div
         role="radiogroup"
-        className={`bg-white border rounded-xl max-h-[320px] overflow-y-auto overscroll-contain ${
+        className={`bg-white border rounded-xl max-h-[320px] overflow-y-auto ${
           error ? 'border-red-400 ring-2 ring-red-100' : 'border-neutral-200'
         }`}
       >
@@ -177,10 +177,10 @@ const RelayPointList = ({ value, onChange, provider, wilaya, error = false }) =>
                   <img src={icon.src} alt="" className={icon.img} />
                 </span>
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[13.5px] font-semibold leading-snug text-[#353535]">
+                  <span className="block text-[13.5px] font-semibold leading-[18px] text-[#353535]">
                     {point.communeName || name}
                   </span>
-                  <span className="block text-xs leading-snug text-gray-500 mt-0.5">
+                  <span className="block text-xs leading-4 text-gray-500 mt-0.5">
                     {[name, address].filter(Boolean).join(' — ')}
                   </span>
                 </span>

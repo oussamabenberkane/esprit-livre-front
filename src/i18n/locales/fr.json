@@ -270,7 +270,12 @@
     "accountPitchMessage": "Créez un compte pour des avantages exclusifs",
     "accountBenefit1": "Offres réservées aux membres",
     "accountBenefit2": "Suivi de commandes en temps réel",
-    "createAccountButton": "Créer mon compte"
+    "createAccountButton": "Créer mon compte",
+    "chooseCarrier": "Choisissez le transporteur qui vous arrange",
+    "homeDeliveryFee": "Frais de livraison à domicile",
+    "relayOfficeOf": "Bureau {{provider}} où vous récupérez le colis",
+    "optionalLower": "facultatif",
+    "fieldRequired": "Ce champ est obligatoire"
   },
   "errors": {
     "error.phonerequired": "Un numéro de téléphone est requis pour passer votre commande. Veuillez en ajouter un à votre profil et réessayer.",

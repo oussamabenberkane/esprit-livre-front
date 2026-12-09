@@ -270,7 +270,12 @@
     "accountPitchMessage": "Create an account for exclusive perks",
     "accountBenefit1": "Member-only offers & early access",
     "accountBenefit2": "Track your orders in real time",
-    "createAccountButton": "Create my account"
+    "createAccountButton": "Create my account",
+    "chooseCarrier": "Choose the carrier that suits you",
+    "homeDeliveryFee": "Home delivery fee",
+    "relayOfficeOf": "{{provider}} office where you collect your parcel",
+    "optionalLower": "optional",
+    "fieldRequired": "This field is required"
   },
   "errors": {
     "error.phonerequired": "A phone number is required to place your order. Please add one to your profile and try again.",

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Minus, Plus, Trash2, ExternalLink, ShoppingBag, ChevronDown, Home, MapPin, Truck, X, Package } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, Trash2, ExternalLink, ShoppingBag, ChevronDown, Home, MapPin, Truck, X, Package, Check } from 'lucide-react';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import PackBooksPopup from '../components/common/PackBooksPopup';
@@ -283,6 +283,53 @@ function CartSummary({ subtotal, onProceed }) {
   );
 }
 
+// Carrier names as customers know them
+const CARRIER_LABELS = { Yalidine: 'Yalidine', ZRexpress: 'ZR Express' };
+
+// One carrier to pick for relay delivery, in the carrier's own colours.
+// fee: number = price, undefined = loading, null = unknown (no price shown).
+function CarrierCard({ provider, selected, fee, onSelect }) {
+  const isZr = provider === 'ZRexpress';
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={selected}
+      className={`relative min-w-0 h-[58px] md:h-[62px] px-2 pb-1 rounded-xl flex flex-col md:flex-row items-center justify-center gap-1 md:gap-3 overflow-hidden transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emerald-500 ${
+        isZr ? 'bg-[#111111]' : 'bg-[#e30613]'
+      } ${selected ? 'ring-2 ring-emerald-500 ring-offset-2' : ''}`}
+    >
+      {isZr ? (
+        <span className="flex items-baseline font-extrabold leading-none">
+          <span className="text-[17px] tracking-tight text-[#ffd200]">ZR</span>
+          <span className="ml-1 text-[9px] font-semibold tracking-[0.15em] text-white">EXPRESS</span>
+        </span>
+      ) : (
+        <span className="text-[15px] font-extrabold italic leading-none tracking-tight text-white">Yalidine</span>
+      )}
+      {fee === undefined ? (
+        <span className={`inline-block w-3.5 h-3.5 border-2 border-t-transparent rounded-full animate-spin ${isZr ? 'border-[#ffd200]' : 'border-white'}`} />
+      ) : fee !== null && (
+        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold leading-snug whitespace-nowrap ${isZr ? 'bg-[#ffd200] text-black' : 'bg-white text-[#e30613]'}`}>
+          {fee} DA
+        </span>
+      )}
+      {isZr && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-[5px]"
+          style={{ background: 'repeating-linear-gradient(135deg, #ffd200 0 8px, #111111 8px 16px)' }}
+        />
+      )}
+      {selected && (
+        <span aria-hidden="true" className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-white flex items-center justify-center">
+          <Check className="w-2.5 h-2.5 text-emerald-500" strokeWidth={4} />
+        </span>
+      )}
+    </button>
+  );
+}
+
 // CheckoutForm Component
 function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPacks = [], subtotal = 0, fixedShippingFee = 700 }) {
   const { t } = useTranslation();
@@ -316,6 +363,8 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
   // Shipping fee calculation state
   const [calculatedFee, setCalculatedFee] = useState(null);
   const [isCalculatingFee, setIsCalculatingFee] = useState(false);
+  // Relay price of each carrier, shown on its card so the customer can compare
+  const [carrierFees, setCarrierFees] = useState({});
 
   // Profile loading state
   const [isLoadingProfile, setIsLoadingProfile] = useState(false);
@@ -458,6 +507,40 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
     };
   }, [formData.wilaya, formData.city, pickupProvider, shippingPreference, cartBooks, cartPacks, fixedShippingFee]);
 
+  // Relay prices for every carrier offered in the wilaya (the selected one also
+  // comes from calculatedFee above; this fills in the others).
+  useEffect(() => {
+    if (shippingPreference !== 'pickup' || !formData.wilaya || (cartBooks.length === 0 && cartPacks.length === 0)) {
+      setCarrierFees({});
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const entries = await Promise.all(
+        getAvailableProviders(formData.wilaya).map(async (provider) => {
+          try {
+            const result = await calculateDeliveryFee({
+              shippingProvider: PROVIDER_DISPLAY_TO_API[provider],
+              wilaya: formData.wilaya,
+              city: formData.city,
+              isStopDesk: true,
+              cartBooks,
+              cartPacks,
+            });
+            return [provider, result.success ? result.fee : null];
+          } catch {
+            return [provider, null];
+          }
+        })
+      );
+      if (!cancelled) setCarrierFees(Object.fromEntries(entries));
+    }, 600);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [shippingPreference, formData.wilaya, formData.city, cartBooks, cartPacks]);
+
   const handleWilayaSelect = (wilaya) => {
     setFormData({ ...formData, wilaya, city: '' });
     setAvailableCities(wilayaData[wilaya] || []);
@@ -496,18 +579,6 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
     return phoneRegex.test(phone.replace(/\s/g, ''));
   };
 
-  const handleEmailChange = (e) => {
-    const email = e.target.value;
-    setFormData({ ...formData, email });
-
-    // Real-time validation: show error while typing if non-empty and invalid
-    if (email.trim() !== '' && !validateEmail(email)) {
-      setValidationErrors(prev => ({ ...prev, email: t('cart.emailError') }));
-    } else {
-      setValidationErrors(prev => ({ ...prev, email: '' }));
-    }
-  };
-
   const handlePhoneChange = (e) => {
     const phone = e.target.value;
     // Only allow digits and spaces
@@ -538,7 +609,8 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
     const isProviderValid = pickupProvider.trim() !== '';
 
     // Shipping method validation
-    const isHomeAddressValid = shippingPreference === 'home' ? homeAddress.trim() !== '' : true;
+    // The street address is optional: the commune is enough for the carrier.
+    const isHomeAddressValid = true;
     // Relay point is required only for pickup shipping method
     const isRelayPointValid = shippingPreference === 'pickup' ? stopDeskId !== null : true;
 
@@ -572,11 +644,6 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
     // Provider is always required
     if (!isProviderValid) {
       errors.provider = t('cart.providerRequired');
-    }
-
-    // Validate shipping address for home delivery
-    if (shippingPreference === 'home' && !isHomeAddressValid) {
-      errors.shipping = t('cart.homeAddressRequired');
     }
 
     // Validate relay point for pickup
@@ -661,32 +728,29 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
           )}
         </div>
 
-        {/* Email */}
+        {/* Wilaya (first, so delivery prices are known before choosing) */}
         <div>
           <label className="block text-[#353535] text-fluid-medium font-[500] mb-2">
-            {t('cart.email')} <span className="text-gray-400 text-xs">({t('cart.optional') || 'Optionnel'})</span>
+            {t('cart.wilaya')}
           </label>
-          {isLoadingProfile ? (
-            <SkeletonLoader />
-          ) : (
-            <>
-              <input
-                type="email"
-                value={formData.email}
-                onChange={handleEmailChange}
-                className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent transition-all text-fluid-small ${validationErrors.email
-                    ? 'border-red-500 focus:ring-red-500'
-                    : 'border-neutral-200 focus:ring-emerald-500'
-                  }`}
-                placeholder={t('cart.emailPlaceholder')}
-              />
-              {validationErrors.email && (
-                <p className="mt-1 text-fluid-xs text-red-500">{validationErrors.email}</p>
-              )}
-            </>
+          <select
+            value={formData.wilaya}
+            onChange={(e) => handleWilayaSelect(e.target.value)}
+            className={`w-full px-3 py-2.5 border-2 rounded-lg focus:outline-none focus:ring-2 transition-all duration-200 bg-white appearance-none text-fluid-small ${
+              validationErrors.wilaya
+                ? 'border-red-500 focus:ring-red-500'
+                : 'border-neutral-200 focus:ring-emerald-500 hover:border-neutral-300'
+            } ${formData.wilaya ? 'text-gray-700 font-medium' : 'text-gray-400'}`}
+          >
+            <option value="">{t('cart.wilayaPlaceholder')}</option>
+            {Object.keys(wilayaData).map((wilaya) => (
+              <option key={wilaya} value={wilaya}>{wilayaNumbers[wilaya]} - {wilaya}</option>
+            ))}
+          </select>
+          {validationErrors.wilaya && (
+            <p className="mt-1 text-fluid-xs text-red-500">{validationErrors.wilaya}</p>
           )}
         </div>
-
 
 
         {/* Shipping Method */}
@@ -746,29 +810,17 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
                 transition={{ duration: 0.2 }}
               >
                     <div className="space-y-4">
-                      {/* Wilaya */}
-                      <div>
-                        <label className="block text-[#353535] text-fluid-medium font-[500] mb-2">
-                          {t('cart.wilaya')}
-                        </label>
-                        <select
-                          value={formData.wilaya}
-                          onChange={(e) => handleWilayaSelect(e.target.value)}
-                          className={`w-full px-3 py-2.5 border-2 rounded-lg focus:outline-none focus:ring-2 transition-all duration-200 bg-white appearance-none text-fluid-small ${
-                            validationErrors.wilaya
-                              ? 'border-red-500 focus:ring-red-500'
-                              : 'border-neutral-200 focus:ring-emerald-500 hover:border-neutral-300'
-                          } ${formData.wilaya ? 'text-gray-700 font-medium' : 'text-gray-400'}`}
-                        >
-                          <option value="">{t('cart.wilayaPlaceholder')}</option>
-                          {Object.keys(wilayaData).map((wilaya) => (
-                            <option key={wilaya} value={wilaya}>{wilayaNumbers[wilaya]} - {wilaya}</option>
-                          ))}
-                        </select>
-                        {validationErrors.wilaya && (
-                          <p className="mt-1 text-fluid-xs text-red-500">{validationErrors.wilaya}</p>
-                        )}
-                      </div>
+                      {/* Home delivery price, once the commune is known */}
+                      {(isCalculatingFee || calculatedFee !== null) && (
+                        <div className="flex items-center justify-between -mt-1 text-[13px] text-gray-500">
+                          <span>{t('cart.homeDeliveryFee')}</span>
+                          {isCalculatingFee ? (
+                            <span className="inline-block w-3.5 h-3.5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
+                          ) : (
+                            <span className="text-fluid-small font-semibold text-[#353535]">{calculatedFee} DA</span>
+                          )}
+                        </div>
+                      )}
 
                       {/* Commune */}
                       <div>
@@ -798,7 +850,7 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
                       {/* Adresse */}
                       <div>
                         <label className="block text-[#353535] text-fluid-medium font-[500] mb-2">
-                          {t('cart.address')}
+                          {t('cart.address')} <span className="text-gray-400 text-xs font-normal">({t('cart.optionalLower')})</span>
                         </label>
                         <div className="relative">
                           <div className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500 pointer-events-none">
@@ -806,7 +858,6 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
                           </div>
                           <input
                             type="text"
-                            required
                             value={homeAddress}
                             onChange={(e) => setHomeAddress(e.target.value)}
                             placeholder={t('cart.homeAddressPlaceholder')}
@@ -830,108 +881,21 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
                 transition={{ duration: 0.2 }}
               >
                     <div className="space-y-4">
-                      {/* Wilaya */}
+                      {/* Transporter: one card per carrier, in its own colours */}
                       <div>
                         <label className="block text-[#353535] text-fluid-medium font-[500] mb-2">
-                          {t('cart.wilaya')}
+                          {t('cart.chooseCarrier')}
                         </label>
-                        <select
-                          value={formData.wilaya}
-                          onChange={(e) => handleWilayaSelect(e.target.value)}
-                          className={`w-full px-3 py-2.5 border-2 rounded-lg focus:outline-none focus:ring-2 transition-all duration-200 bg-white appearance-none text-fluid-small ${
-                            validationErrors.wilaya
-                              ? 'border-red-500 focus:ring-red-500'
-                              : 'border-neutral-200 focus:ring-emerald-500 hover:border-neutral-300'
-                          } ${formData.wilaya ? 'text-gray-700 font-medium' : 'text-gray-400'}`}
-                        >
-                          <option value="">{t('cart.wilayaPlaceholder')}</option>
-                          {Object.keys(wilayaData).map((wilaya) => (
-                            <option key={wilaya} value={wilaya}>{wilayaNumbers[wilaya]} - {wilaya}</option>
+                        <div className="grid grid-cols-2 gap-3 md:max-w-md">
+                          {pickupProviders.map((provider) => (
+                            <CarrierCard
+                              key={provider}
+                              provider={provider}
+                              selected={pickupProvider === provider}
+                              fee={pickupProvider === provider ? (isCalculatingFee ? undefined : calculatedFee) : carrierFees[provider]}
+                              onSelect={() => handleProviderSelect(provider)}
+                            />
                           ))}
-                        </select>
-                        {validationErrors.wilaya && (
-                          <p className="mt-1 text-fluid-xs text-red-500">{validationErrors.wilaya}</p>
-                        )}
-                      </div>
-
-                      {/* Transporter */}
-                      <div>
-                        <label className="block text-[#353535] text-fluid-medium font-[500] mb-2">
-                          {t('cart.shippingProvider')}
-                        </label>
-                        <div className="relative" ref={el => dropdownRefs.current['provider'] = el}>
-                          <div className={`flex items-center bg-white rounded-lg border-2 transition-all duration-200 ${
-                            validationErrors.provider
-                              ? 'border-red-500'
-                              : openDropdown === 'provider' ? 'border-emerald-500 shadow-md' : 'border-neutral-200 hover:border-neutral-300'
-                            }`}>
-                            <button
-                              type="button"
-                              className="flex items-center flex-1 min-w-0 h-11 px-3 text-left"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                setOpenDropdown(openDropdown === 'provider' ? null : 'provider');
-                              }}
-                            >
-                              <Truck className="w-4 h-4 text-emerald-500 mr-2 flex-shrink-0" />
-                              <span className={`text-fluid-small truncate ${pickupProvider ? 'text-gray-700 font-medium' : 'text-gray-400'}`}>
-                                {pickupProvider || t('cart.selectProvider')}
-                              </span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                setOpenDropdown(openDropdown === 'provider' ? null : 'provider');
-                              }}
-                              className="h-11 px-3 rounded-r-lg transition-colors flex items-center justify-center flex-shrink-0 hover:bg-gray-100"
-                            >
-                              <ChevronDown
-                                className={`w-4 h-4 text-gray-500 transform transition-transform duration-200 ${openDropdown === 'provider' ? 'rotate-180' : ''}`}
-                              />
-                            </button>
-                          </div>
-                          <AnimatePresence>
-                            {openDropdown === 'provider' && (
-                              <motion.div
-                                initial={{ opacity: 0, y: -10, height: 0 }}
-                                animate={{ opacity: 1, y: 0, height: 'auto' }}
-                                exit={{ opacity: 0, y: -10, height: 0 }}
-                                transition={{ duration: 0.2 }}
-                                className="absolute top-full left-0 right-0 z-50 mt-2 overflow-hidden"
-                              >
-                                <div className="bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
-                                  <div className="flex items-center justify-between px-4 py-2 bg-gray-50 border-b border-gray-200">
-                                    <span className="text-fluid-xs font-medium text-gray-600">
-                                      {pickupProviders.length} {pickupProviders.length === 1 ? 'option' : 'options'}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => setOpenDropdown(null)}
-                                      className="text-gray-400 hover:text-gray-600 transition-colors"
-                                    >
-                                      <X className="w-4 h-4" />
-                                    </button>
-                                  </div>
-                                  <div className="max-h-52 overflow-y-auto">
-                                    {pickupProviders.map((provider) => (
-                                      <button
-                                        type="button"
-                                        key={provider}
-                                        onClick={() => handleProviderSelect(provider)}
-                                        className={`w-full text-left px-4 py-3 text-fluid-small hover:bg-emerald-50 transition-colors flex items-center border-b border-gray-100 last:border-b-0 ${pickupProvider === provider ? 'bg-emerald-50 text-emerald-700' : 'text-gray-700'}`}
-                                      >
-                                        <div className={`w-3 h-3 border-2 rounded-full mr-3 flex-shrink-0 ${pickupProvider === provider ? 'border-emerald-500 bg-emerald-500' : 'border-gray-300'}`}></div>
-                                        <span className="font-medium truncate">{provider}</span>
-                                      </button>
-                                    ))}
-                                  </div>
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
                         </div>
                         {validationErrors.provider && (
                           <p className="mt-1 text-fluid-xs text-red-500">{validationErrors.provider}</p>
@@ -940,8 +904,8 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
 
                       {/* Sélection du point de relais */}
                       <div>
-                        <label className="block text-[#353535] text-fluid-xs font-[500] mb-2">
-                          {t('cart.selectRelayPoint')}
+                        <label className="block text-[#353535] text-fluid-medium font-[500] mb-2">
+                          {t('cart.relayOfficeOf', { provider: CARRIER_LABELS[pickupProvider] || pickupProvider })}
                         </label>
                         <RelayPointSelect
                           value={stopDeskId}

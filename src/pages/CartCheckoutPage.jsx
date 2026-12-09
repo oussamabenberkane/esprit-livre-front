@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Minus, Plus, Trash2, ExternalLink, ShoppingBag, ChevronDown, Home, MapPin, Truck, X, Package } from 'lucide-react';
@@ -1051,6 +1051,7 @@ export default function CartCheckoutPage() {
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const [orderError, setOrderError] = useState(null);
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -1126,6 +1127,16 @@ export default function CartCheckoutPage() {
       document.getElementById('checkout-section')?.scrollIntoView({ behavior: 'smooth' });
     }, 100);
   };
+
+  // Arriving from an ad page's order button (state { checkout: true }): open the order form at once,
+  // as soon as the cart's items are loaded, then forget the request so a reload shows the plain cart
+  const openCheckoutOnArrival = useRef(Boolean(location.state?.checkout));
+  useEffect(() => {
+    if (!openCheckoutOnArrival.current || allCartItems.length === 0) return;
+    openCheckoutOnArrival.current = false;
+    navigate(location.pathname, { replace: true, state: null });
+    handleProceedToCheckout();
+  }, [allCartItems.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Handle final order submission
   const handleOrderSubmit = async (formData) => {
@@ -1549,7 +1560,8 @@ export default function CartCheckoutPage() {
           </motion.div>
 
           {/* Checkout Form Section */}
-          <div id="checkout-section">
+          {/* scroll-mt: the form's top stays below the fixed navbar when the page scrolls to it */}
+          <div id="checkout-section" className="scroll-mt-36">
             {showCheckout && (
               <CheckoutForm
                 onSubmit={handleOrderSubmit}

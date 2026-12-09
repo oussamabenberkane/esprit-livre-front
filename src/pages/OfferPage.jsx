@@ -5,7 +5,6 @@ import { ChevronDown, HandCoins, ShieldCheck, ShoppingCart, Truck } from 'lucide
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import PackBooksPopup from '../components/common/PackBooksPopup';
-import CartConfirmationPopup from '../components/common/cartConfirmationPopup';
 import FloatingCartBadge from '../components/common/FloatingCartBadge';
 import BookDetailsSkeleton from '../components/common/skeletons/BookDetailsSkeleton';
 import NotFound404 from './NotFound404';
@@ -86,9 +85,6 @@ const OfferPage = () => {
     const [pack, setPack] = useState(null);
     const [loading, setLoading] = useState(Boolean(offer));
     const [showPackContent, setShowPackContent] = useState(false);
-    const [cartItem, setCartItem] = useState(null);
-    const [cartPackBooks, setCartPackBooks] = useState([]);
-    const [showCartPopup, setShowCartPopup] = useState(false);
 
     useEffect(() => {
         if (!offer) return undefined;
@@ -131,36 +127,19 @@ const OfferPage = () => {
     const pageUrl = `https://espritlivre.com/offre/${offer.slug}`;
     const story = getPackLanding(offer.story.packId, 'fr')?.bookStories?.items?.find((s) => s.bookId === offer.story.bookId);
 
+    // Two choices only: an order button goes straight to the order form, without the "continue shopping" popup
+    const goToOrderForm = () => navigate('/cart', { state: { checkout: true } });
+
     const orderBook = async () => {
         await addToCart(book.id, 1);
         trackAddToCart({ id: book.id, name: plainText(book.title), value: book.price, quantity: 1 });
-        setCartItem({
-            id: book.id,
-            title: book.title,
-            author: book.author?.name || '',
-            price: book.price,
-            coverImage: book.coverImage,
-            language: book.language,
-            description: book.description,
-        });
-        setCartPackBooks([]);
-        setShowCartPopup(true);
+        goToOrderForm();
     };
 
     const orderPack = async () => {
         await addPackToCart(pack.id, 1);
         trackAddToCart({ id: `pack-${pack.id}`, name: plainText(pack.title), value: pack.packPrice, quantity: 1 });
-        setCartItem({
-            id: pack.id,
-            title: pack.title,
-            author: `${pack.books.length} livres`,
-            price: pack.packPrice,
-            coverImage: pack.books[0]?.coverImage,
-            language: null,
-            isPack: true,
-        });
-        setCartPackBooks(pack.books);
-        setShowCartPopup(true);
+        goToOrderForm();
     };
 
     const packNotes = [];
@@ -327,10 +306,6 @@ const OfferPage = () => {
                     pricingMode={pack.pricingMode}
                     backLabel="Retour"
                 />
-            )}
-
-            {cartItem && (
-                <CartConfirmationPopup isOpen={showCartPopup} onClose={() => setShowCartPopup(false)} book={cartItem} packBooks={cartPackBooks} />
             )}
 
             <FloatingCartBadge onGoToCart={() => navigate('/cart')} />

@@ -242,7 +242,7 @@
     "selectRelayPoint": "Select a relay point",
     "searchRelayPoint": "Search for a relay point...",
     "selectWilayaFirst": "Please select a wilaya first",
-    "relayPointRequired": "Please select a relay point",
+    "relayPointRequired": "Choose your office in the list",
     "relayPointSingular": "{{count}} relay point",
     "relayPointPlural": "{{count}} relay points",
     "inWilaya": "in {{wilaya}}",
@@ -273,9 +273,11 @@
     "createAccountButton": "Create my account",
     "chooseCarrier": "Choose the carrier that suits you",
     "homeDeliveryFee": "Home delivery fee",
-    "relayOfficeOf": "{{provider}} office where you collect your parcel",
     "optionalLower": "optional",
-    "fieldRequired": "This field is required"
+    "fieldRequired": "This field is required",
+    "chooseNearestOffice": "Choose the nearest {{provider}} office",
+    "typeYourCommune": "Type your commune…",
+    "noOfficeForCommune": "No office in this commune. Try a nearby one."
   },
   "errors": {
     "error.phonerequired": "A phone number is required to place your order. Please add one to your profile and try again.",

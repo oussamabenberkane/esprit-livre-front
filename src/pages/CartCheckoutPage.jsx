@@ -7,7 +7,7 @@ import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import PackBooksPopup from '../components/common/PackBooksPopup';
 import InlineMarkdown from '../components/common/InlineMarkdown';
-import RelayPointSelect from '../components/common/RelayPointSelect';
+import RelayPointList from '../components/common/RelayPointList';
 import { useScrollToTop } from '../hooks/useScrollToTop';
 import { getLanguageCode, getFullLanguageName } from '../data/booksData';
 import { useCart } from '../contexts/CartContext';
@@ -299,14 +299,11 @@ function CarrierCard({ provider, selected, fee, onSelect }) {
         isZr ? 'bg-[#111111]' : 'bg-[#e30613]'
       } ${selected ? 'ring-2 ring-emerald-500 ring-offset-2' : ''}`}
     >
-      {isZr ? (
-        <span className="flex items-baseline font-extrabold leading-none">
-          <span className="text-[17px] tracking-tight text-[#ffd200]">ZR</span>
-          <span className="ml-1 text-[9px] font-semibold tracking-[0.15em] text-white">EXPRESS</span>
-        </span>
-      ) : (
-        <span className="text-[15px] font-extrabold italic leading-none tracking-tight text-white">Yalidine</span>
-      )}
+      <img
+        src={isZr ? '/assets/carriers/zr-express.png' : '/assets/carriers/yalidine.png'}
+        alt={CARRIER_LABELS[provider]}
+        className="max-w-[78%] max-h-6 object-contain"
+      />
       {fee === undefined ? (
         <span className={`inline-block w-3.5 h-3.5 border-2 border-t-transparent rounded-full animate-spin ${isZr ? 'border-[#ffd200]' : 'border-white'}`} />
       ) : fee !== null && (
@@ -905,9 +902,9 @@ function CheckoutForm({ onSubmit, isSubmitting = false, cartBooks = [], cartPack
                       {/* Sélection du point de relais */}
                       <div>
                         <label className="block text-[#353535] text-fluid-medium font-[500] mb-2">
-                          {t('cart.relayOfficeOf', { provider: CARRIER_LABELS[pickupProvider] || pickupProvider })}
+                          {t('cart.chooseNearestOffice', { provider: CARRIER_LABELS[pickupProvider] || pickupProvider })}
                         </label>
-                        <RelayPointSelect
+                        <RelayPointList
                           value={stopDeskId}
                           onChange={(id, point) => {
                             setStopDeskId(id);

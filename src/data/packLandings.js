@@ -33,7 +33,7 @@ const CLASSIQUE_THEME = {
 };
 
 // Red and black, like the 19th-century oil paintings of the ad; Playfair Display for titles
-const ROUGE_ET_NOIR_THEME = {
+export const ROUGE_ET_NOIR_THEME = {
     ink: '#1c1717',
     price: '#9b1c1f',
     gold: '#9b1c1f',

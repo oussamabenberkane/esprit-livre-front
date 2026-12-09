@@ -144,7 +144,7 @@ export const cartStorage = {
  * @param {Array<{bookId: number, quantity: number, addedAt: number}>} cartItems
  * @returns {Promise<Array>} Array of books with quantity property
  */
-const computeEffectivePrice = (book) => {
+export const computeEffectivePrice = (book) => {
     if (!book.onSale || !book.discountValue || !book.discountType) return parseFloat(book.price) || 0;
     const p = parseFloat(book.price);
     const d = parseFloat(book.discountValue);

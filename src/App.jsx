@@ -15,6 +15,7 @@ const HomePage = lazy(() => import('./pages/homePage'));
 const Products = lazy(() => import('./pages/Products'));
 const BookDetails = lazy(() => import('./pages/BookDetails'));
 const PackDetails = lazy(() => import('./pages/PackDetails'));
+const OfferPage = lazy(() => import('./pages/OfferPage'));
 const CartCheckoutPage = lazy(() => import('./pages/CartCheckoutPage.jsx'));
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
 const AuthCallback = lazy(() => import('./pages/AuthCallback.jsx'));
@@ -79,6 +80,9 @@ function App() {
 
           {/* Pack page with dynamic ID */}
           <Route path="/packs/:id" element={<PackDetails />} />
+
+          {/* Ad page: a book alone or a pack that contains it (data/offerLandings.js) */}
+          <Route path="/offre/:slug" element={<OfferPage />} />
 
           {/* Books on sale / promotions page */}
           <Route path="/promotions" element={<SalePage />} />

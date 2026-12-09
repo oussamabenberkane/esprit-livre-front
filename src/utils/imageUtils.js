@@ -2,19 +2,84 @@ import { API_BASE_URL } from '../services/apiConfig';
 
 // URL version that changes once per hour: images stay in the browser cache
 // (nginx sends max-age=3600) within the hour, and an updated cover shows up
-// within at most an hour. Also bypasses old 7-day cached responses.
+// within at most an hour. Used only when a book's last update time is unknown.
 const IMAGE_VERSION_PERIOD_MS = 60 * 60 * 1000;
 const imageRequestVersion = Math.floor(Date.now() / IMAGE_VERSION_PERIOD_MS);
 const versionedImageUrl = (path) => `${API_BASE_URL}${path}?t=${imageRequestVersion}`;
 
+// Book id -> the book's updatedAt. Every cover change in the admin updates the
+// book's updatedAt, so a cover URL carrying it (?v=) never shows a stale image
+// and nginx lets browsers keep it for a month. Kept in localStorage so pages
+// that only know a book id (cart, orders) reuse the same cached URL.
+const COVER_VERSIONS_KEY = 'el_cover_versions';
+const coverVersions = new Map();
+try {
+  const saved = JSON.parse(localStorage.getItem(COVER_VERSIONS_KEY) || '{}');
+  Object.entries(saved).forEach(([id, version]) => coverVersions.set(String(id), version));
+} catch {
+  // Private mode or corrupted value: start empty
+}
+
+let saveTimer = null;
+const scheduleSave = () => {
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    try {
+      localStorage.setItem(COVER_VERSIONS_KEY, JSON.stringify(Object.fromEntries(coverVersions)));
+    } catch {
+      // Storage full or unavailable: versions stay in memory for this visit
+    }
+  }, 500);
+};
+
+const isBook = (value) =>
+  value.id != null &&
+  typeof value.updatedAt === 'string' &&
+  typeof value.coverImageUrl === 'string' &&
+  value.coverImageUrl.includes('/books/');
+
+/**
+ * Record the update time of every book found in an API response, so its cover
+ * URL stays the same until the book changes. Returns the response unchanged.
+ * @param {*} data - Parsed JSON from the API (book, list, page, pack, order...)
+ * @returns {*} data
+ */
+export const rememberCoverVersions = (data) => {
+  let changed = false;
+  const seen = new Set();
+  const walk = (value, depth) => {
+    if (!value || typeof value !== 'object' || depth > 6 || seen.has(value)) return;
+    seen.add(value);
+    if (Array.isArray(value)) {
+      value.forEach((item) => walk(item, depth + 1));
+      return;
+    }
+    if (isBook(value) && coverVersions.get(String(value.id)) !== value.updatedAt) {
+      coverVersions.set(String(value.id), value.updatedAt);
+      changed = true;
+    }
+    Object.values(value).forEach((child) => {
+      if (child && typeof child === 'object') walk(child, depth + 1);
+    });
+  };
+  walk(data, 0);
+  if (changed) scheduleSave();
+  return data;
+};
+
 /**
  * Get the full URL for a book cover image
  * @param {number|string} bookId - The book ID
- * @returns {string} The full URL to the book cover image
+ * @returns {string} The cover URL: stable until the book changes when its update time is known
  */
 export const getBookCoverUrl = (bookId) => {
   if (!bookId) {
     return null;
+  }
+  const version = coverVersions.get(String(bookId));
+  if (version) {
+    return `${API_BASE_URL}/api/books/${bookId}/cover?v=${encodeURIComponent(version)}`;
   }
   return versionedImageUrl(`/api/books/${bookId}/cover`);
 };

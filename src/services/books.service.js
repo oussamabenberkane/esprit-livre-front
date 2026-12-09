@@ -1,5 +1,6 @@
 // Books API Service - Unified service for all book-related API calls
 import { API_BASE_URL, getDefaultHeaders } from './apiConfig';
+import { rememberCoverVersions } from '../utils/imageUtils';
 import { getAccessToken, getValidAccessToken } from './authService';
 
 /**
@@ -133,7 +134,7 @@ export const fetchAllBooks = async (page = 0, size = 12, filters = {}) => {
       throw new Error(`Failed to fetch books: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = rememberCoverVersions(await response.json());
 
     // Return paginated response with content and metadata
     if (data && data.content && Array.isArray(data.content)) {
@@ -198,7 +199,7 @@ export const fetchBooksByMainDisplay = async (mainDisplayId, page = 0, size = 10
       throw new Error(`Failed to fetch books: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = rememberCoverVersions(await response.json());
 
     // Handle paginated response - extract content array if present
     // If response is paginated (has content property), return content array
@@ -240,7 +241,7 @@ export const fetchBookById = async (id) => {
       throw new Error(`Failed to fetch book: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = rememberCoverVersions(await response.json());
     return data;
   } catch (error) {
     console.error(`Error fetching book with ID ${id}:`, error);
@@ -265,7 +266,7 @@ export const fetchBookRecommendations = async (id, page = 0, size = 10) => {
       throw new Error(`Failed to fetch similar books: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = rememberCoverVersions(await response.json());
 
     if (Array.isArray(data)) {
       return data;
@@ -303,7 +304,7 @@ export const fetchBookSuggestions = async (query) => {
       throw new Error(`Failed to fetch book suggestions: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = rememberCoverVersions(await response.json());
 
     // Return the suggestions array
     if (Array.isArray(data)) {
@@ -376,7 +377,7 @@ export const fetchLikedBooks = async (page = 0, size = 20, filters = {}) => {
       throw new Error(`Failed to fetch liked books: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = rememberCoverVersions(await response.json());
 
     // Return paginated response with content and metadata
     if (data && data.content && Array.isArray(data.content)) {

@@ -1,4 +1,5 @@
 import { API_BASE_URL, getDefaultHeaders } from './apiConfig';
+import { rememberCoverVersions } from '../utils/imageUtils';
 import { isAdOnlyPack } from '../data/adOnlyPacks';
 
 // Ad-only packs (data/adOnlyPacks.js) never show in the site's lists
@@ -101,7 +102,7 @@ export const getAllBookPacks = async (params = {}) => {
       throw new Error(`Failed to fetch book packs: ${response.status}`);
     }
 
-    return withoutAdOnlyPacks(await response.json());
+    return withoutAdOnlyPacks(rememberCoverVersions(await response.json()));
   } catch (error) {
     console.error('Error fetching book packs:', error);
     throw error;
@@ -124,7 +125,7 @@ export const getBookPackById = async (id) => {
       throw new Error(`Failed to fetch book pack: ${response.status}`);
     }
 
-    return await response.json();
+    return rememberCoverVersions(await response.json());
   } catch (error) {
     console.error('Error fetching book pack:', error);
     throw error;
@@ -156,7 +157,7 @@ export const getRecommendedPacksForBook = async (bookId, params = {}) => {
       throw new Error(`Failed to fetch recommended packs: ${response.status}`);
     }
 
-    return withoutAdOnlyPacks(await response.json());
+    return withoutAdOnlyPacks(rememberCoverVersions(await response.json()));
   } catch (error) {
     console.error('Error fetching recommended packs:', error);
     throw error;

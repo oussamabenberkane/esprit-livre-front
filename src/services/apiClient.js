@@ -1,5 +1,6 @@
 // API Client - Axios-like wrapper for fetch API
 import { API_BASE_URL, getDefaultHeaders } from './apiConfig';
+import { rememberCoverVersions } from '../utils/imageUtils';
 import { getAccessToken, logout } from './authService';
 
 /**
@@ -29,7 +30,7 @@ const handleResponse = async (response) => {
   let data;
 
   if (contentType && contentType.includes('application/json')) {
-    data = await response.json();
+    data = rememberCoverVersions(await response.json());
   } else {
     data = await response.text();
   }

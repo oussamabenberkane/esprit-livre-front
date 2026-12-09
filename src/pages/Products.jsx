@@ -23,6 +23,21 @@ import { useCart } from '../contexts/CartContext'
 import { trackSearch, trackCardAddToCart } from '../services/pixel.service'
 import { useFilterPersistence, hasActiveFilters, hasPersistableFilters } from '../hooks/useFilterPersistence'
 
+// Identity of a catalogue request: filters given as {id, name} objects (from the
+// URL) or as bare ids (from the filter panel) must give the same key.
+const idsOf = (items) => (items || []).map(item => String(typeof item === 'object' && item !== null ? item.id : item)).sort()
+const filtersRequestKey = (filters) => {
+    const f = filters || {}
+    return JSON.stringify({
+        categories: idsOf(f.categories),
+        authors: idsOf(f.authors),
+        languages: (f.languages || []).map(l => (typeof l === 'object' && l !== null ? l.name : l)).sort(),
+        search: (f.search || '').trim(),
+        minPrice: f.minPrice > 0 ? f.minPrice : 0,
+        maxPrice: f.maxPrice !== undefined && f.maxPrice !== null && f.maxPrice < 50000 ? f.maxPrice : 50000,
+    })
+}
+
 export default function Products() {
     const { t } = useTranslation()
     const navigate = useNavigate()
@@ -173,29 +188,50 @@ export default function Products() {
         }
     }, [initialFilters])
 
+    // Filters from the URL or the session arrive one render later: wait for
+    // them instead of first loading the whole unfiltered catalogue.
+    const urlHasFilters = Boolean(searchParams.get('categoryId') || searchParams.get('authorId') || searchParams.get('search'))
+    const waitingForFilters = !appliedFilters && (urlHasFilters || Boolean(savedFilters))
+
+    // The same filters reach appliedFilters several times (URL, then the filter
+    // panel re-applying them, then a language change): load once per distinct request.
+    const lastLoadKey = useRef(null)
+    const loadSeq = useRef(0)
+
     // Fetch books and packs from API
     useEffect(() => {
+        if (waitingForFilters) return
+        const loadKey = `${currentPage}|${filtersRequestKey(appliedFilters)}`
+        if (loadKey === lastLoadKey.current) return
+        lastLoadKey.current = loadKey
+        // Only the latest request may update the page (an older one can answer last)
+        const seq = ++loadSeq.current
+        const isCurrent = () => seq === loadSeq.current
+
         const loadBooks = async () => {
             try {
                 setIsLoading(true)
                 setError(null)
                 // API uses 0-based page indexing, UI uses 1-based
                 const response = await fetchAllBooks(currentPage - 1, booksPerPage, appliedFilters || {})
+                if (!isCurrent()) return
                 setBooks(response.books)
                 setTotalBooks(response.totalElements)
                 setTotalPages(response.totalPages)
             } catch (err) {
+                if (!isCurrent()) return
                 console.error('Failed to fetch books:', err)
                 setError(err.message || 'Failed to load books')
                 setBooks([])
             } finally {
-                setIsLoading(false)
+                if (isCurrent()) setIsLoading(false)
             }
         }
 
         const loadPacks = async () => {
             // Only show packs on first page
             if (currentPage > 1) {
+                if (!isCurrent()) return
                 setPacks([])
                 setIsLoadingPacks(false)
                 return
@@ -216,6 +252,7 @@ export default function Products() {
                 if (filters.languages?.length > 0) params.language = filters.languages
 
                 const response = await getAllBookPacks(params)
+                if (!isCurrent()) return
                 const packsData = response.content || response
 
                 const processedPacks = (Array.isArray(packsData) ? packsData : []).map(pack => {
@@ -240,16 +277,17 @@ export default function Products() {
                 })
                 setPacks(processedPacks)
             } catch (err) {
+                if (!isCurrent()) return
                 console.error('Failed to fetch packs:', err)
                 setPacks([])
             } finally {
-                setIsLoadingPacks(false)
+                if (isCurrent()) setIsLoadingPacks(false)
             }
         }
 
         loadBooks()
         loadPacks()
-    }, [currentPage, booksPerPage, appliedFilters])
+    }, [currentPage, booksPerPage, appliedFilters, waitingForFilters])
 
     const handleSeeMore = () => {
         setCurrentPage((prev) => Math.min(prev + 1, totalPages))

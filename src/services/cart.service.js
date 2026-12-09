@@ -226,22 +226,29 @@ export const packCartStorage = {
     },
 
     /**
-     * Add pack to cart or increase quantity if exists
+     * Add pack to cart or increase quantity if exists.
+     * For a pack "N books of your choice", chosenBookIds are the books the customer picked: a new pick replaces
+     * the one in the cart (one choice per pack), with the given quantity.
      * @param {number} packId
      * @param {number} quantity
+     * @param {Array<number>} [chosenBookIds]
      * @returns {Array} Updated pack cart
      */
-    add: (packId, quantity = 1) => {
+    add: (packId, quantity = 1, chosenBookIds = null) => {
         const cart = packCartStorage.get();
         const existingItem = cart.find(item => item.packId === packId);
 
-        if (existingItem) {
+        if (existingItem && chosenBookIds) {
+            existingItem.quantity = quantity;
+            existingItem.chosenBookIds = chosenBookIds;
+        } else if (existingItem) {
             existingItem.quantity += quantity;
         } else {
             cart.push({
                 packId,
                 quantity,
-                addedAt: Date.now()
+                addedAt: Date.now(),
+                ...(chosenBookIds && { chosenBookIds })
             });
         }
 
@@ -351,6 +358,11 @@ export const hydratePackCartItems = async (packCartItems) => {
                 if (!pack) return null;
 
                 try {
+                    // A pack "N books of your choice" holds only the books the customer picked, in the order picked
+                    const chosen = Array.isArray(item.chosenBookIds) && item.chosenBookIds.length > 0 ? item.chosenBookIds : null;
+                    const packBooks = chosen
+                        ? chosen.map(id => (pack.books || []).find(b => (typeof b === 'object' ? b.id : b) === id)).filter(Boolean)
+                        : (pack.books || []);
                     return {
                         id: pack.id,
                         title: pack.title,
@@ -358,7 +370,8 @@ export const hydratePackCartItems = async (packCartItems) => {
                         price: parseFloat(pack.price) || 0,
                         quantity: item.quantity,
                         addedAt: item.addedAt,
-                        books: (pack.books || []).map(book => {
+                        ...(chosen && { chosenBookIds: chosen }),
+                        books: packBooks.map(book => {
                             const bookId = typeof book === 'object' ? book.id : book;
                             return {
                                 id: bookId,

@@ -126,7 +126,9 @@ export const buildOrderPayload = (formData, cartBooks, cartPacks, shippingCost =
     quantity: pack.quantity,
     itemType: OrderItemType.PACK,
     unitPrice: pack.price,
-    totalPrice: pack.price * pack.quantity
+    totalPrice: pack.price * pack.quantity,
+    // Pack "N books of your choice": the books picked, shown to the admin with the order
+    ...(pack.chosenBookIds && { chosenBookIds: pack.chosenBookIds })
   }));
 
   // Combine all order items

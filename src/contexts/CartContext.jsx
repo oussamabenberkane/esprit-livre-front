@@ -376,10 +376,11 @@ export const CartProvider = ({ children }) => {
      * Add pack to cart
      * @param {number} packId - Pack ID
      * @param {number} quantity - Quantity to add
+     * @param {Array<number>} [chosenBookIds] - For a pack "N books of your choice": the books picked
      */
-    const addPackToCart = async (packId, quantity = 1) => {
+    const addPackToCart = async (packId, quantity = 1, chosenBookIds = null) => {
         try {
-            const updatedCart = packCartStorage.add(packId, quantity);
+            const updatedCart = packCartStorage.add(packId, quantity, chosenBookIds);
             dispatch({ type: ACTIONS.SET_PACK_CART_ITEMS, payload: updatedCart });
         } catch (error) {
             console.error(`Error adding pack ${packId} to cart:`, error);

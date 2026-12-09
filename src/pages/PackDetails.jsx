@@ -14,6 +14,7 @@ import PackLanding from '../components/packs/PackLanding';
 import StoryHero from '../components/packs/storybook/StoryHero';
 import StorybookLanding from '../components/packs/storybook/StorybookLanding';
 import { getPackLanding } from '../data/packLandings';
+import { AD_ONLY_PACKS, isAdOnlyPack } from '../data/adOnlyPacks';
 import SeeMore from '../components/buttons/SeeMore';
 import CartConfirmationPopup from '../components/common/cartConfirmationPopup';
 import FloatingCartBadge from '../components/common/FloatingCartBadge';
@@ -97,6 +98,11 @@ const PackDetails = () => {
     const navigate = useNavigate();
     const { id } = useParams();
     const { addToCart, addPackToCart } = useCart();
+
+    // An ad-only pack (a pack "3 books of your choice") is sold on its ad page only
+    useEffect(() => {
+        if (isAdOnlyPack(id)) navigate(`/offre/${AD_ONLY_PACKS[Number(id)]}`, { replace: true });
+    }, [id, navigate]);
 
     const [pack, setPack] = useState(null);
     const [loading, setLoading] = useState(true);

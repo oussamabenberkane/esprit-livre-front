@@ -179,6 +179,12 @@ function PackItem({ item, onUpdateQuantity, onRemove, onViewBooks }) {
           <h1 className="text-[#717192] text-fluid-medium font-[400] md:text-fluid-small mb-fluid-xs">
             {item.books?.length || 0} {t('cart.books')}
           </h1>
+          {/* Pack "N books of your choice": the titles picked */}
+          {item.chosenBookIds && item.books?.length > 0 && (
+            <p className="text-[#1c2d55] text-sm leading-snug mb-fluid-xs">
+              {item.books.map((b) => b.title.replace(/\*+/g, '').trim()).join(', ')}
+            </p>
+          )}
           <button
             onClick={() => onViewBooks(item)}
             className="flex items-center gap-1 text-[#626e82] text-xs hover:text-blue-600 transition-colors"

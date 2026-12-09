@@ -1,4 +1,14 @@
 import { API_BASE_URL, getDefaultHeaders } from './apiConfig';
+import { isAdOnlyPack } from '../data/adOnlyPacks';
+
+// Ad-only packs (data/adOnlyPacks.js) never show in the site's lists
+const withoutAdOnlyPacks = (res) => {
+  if (Array.isArray(res)) return res.filter((p) => !isAdOnlyPack(p?.id));
+  if (!res || !Array.isArray(res.content)) return res;
+  const content = res.content.filter((p) => !isAdOnlyPack(p?.id));
+  const removed = res.content.length - content.length;
+  return removed ? { ...res, content, totalElements: Math.max(0, (res.totalElements ?? content.length) - removed) } : res;
+};
 
 /**
  * Get all book packs with pagination and filtering
@@ -91,7 +101,7 @@ export const getAllBookPacks = async (params = {}) => {
       throw new Error(`Failed to fetch book packs: ${response.status}`);
     }
 
-    return await response.json();
+    return withoutAdOnlyPacks(await response.json());
   } catch (error) {
     console.error('Error fetching book packs:', error);
     throw error;
@@ -146,7 +156,7 @@ export const getRecommendedPacksForBook = async (bookId, params = {}) => {
       throw new Error(`Failed to fetch recommended packs: ${response.status}`);
     }
 
-    return await response.json();
+    return withoutAdOnlyPacks(await response.json());
   } catch (error) {
     console.error('Error fetching recommended packs:', error);
     throw error;

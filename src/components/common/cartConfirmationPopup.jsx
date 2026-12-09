@@ -264,16 +264,16 @@ export default function CartConfirmationPopup({
                                             navigate('/cart');
                                             onClose();
                                         }}
-                                        className="w-full min-h-[2rem] xs:min-h-[2.25rem] bg-[#16A34A] hover:bg-green-700 text-white font-medium px-2 xs:px-3 rounded-md xs:rounded-lg transition-colors flex items-center justify-center gap-1 xs:gap-2"
+                                        className="w-full min-h-[2.75rem] md:min-h-[2.25rem] bg-[#16A34A] hover:bg-green-700 text-white font-medium px-1.5 xs:px-2 md:px-3 rounded-xl md:rounded-lg shadow-md shadow-green-600/30 transition-colors flex items-center justify-center gap-1.5 md:gap-2"
                                     >
-                                        <ShoppingCart className="w-3.5 h-3.5 xs:w-4 xs:h-4 flex-shrink-0" />
-                                        <span className="text-[0.65rem] xs:text-xs">{t('cartPopup.viewCart')}</span>
+                                        <ShoppingCart className="w-4 h-4 flex-shrink-0" />
+                                        <span className="text-[13px] md:text-xs leading-tight">{t('cartPopup.viewCart')}</span>
                                     </button>
                                     <button
                                         onClick={onClose}
-                                        className="w-full min-h-[2rem] xs:min-h-[2.25rem] bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-2 xs:px-3 rounded-md xs:rounded-lg transition-colors flex items-center justify-center"
+                                        className="w-full min-h-[2.75rem] md:min-h-[2.25rem] bg-white hover:bg-gray-50 text-gray-700 font-medium border-2 border-gray-200 px-1.5 xs:px-2 md:px-3 rounded-xl md:rounded-lg transition-colors flex items-center justify-center"
                                     >
-                                        <span className="text-[0.65rem] xs:text-xs">{t('cartPopup.keepShopping')}</span>
+                                        <span className="text-[13px] md:text-xs leading-tight">{t('cartPopup.keepShopping')}</span>
                                     </button>
                                 </div>
                             </div>

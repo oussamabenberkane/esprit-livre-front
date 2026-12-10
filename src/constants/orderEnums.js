@@ -37,6 +37,15 @@ export const OrderStatus = {
 };
 
 /**
+ * Status shown to the customer, in lower case. The shop's internal call-follow-up
+ * statuses (CALLBACK, NO_ANSWER) are shown as plain "pending".
+ */
+export const toCustomerStatus = (status) => {
+  const value = (status || 'PENDING').toUpperCase();
+  return value === 'CALLBACK' || value === 'NO_ANSWER' ? 'pending' : value.toLowerCase();
+};
+
+/**
  * Map display names to API enum values for shipping providers
  */
 export const PROVIDER_DISPLAY_TO_API = {

@@ -11,6 +11,7 @@ import { getLanguageCode, getFullLanguageName } from '../../data/booksData';
 import { getUserOrders } from '../../services/order.service';
 import { isAuthenticated } from '../../services/authService';
 import { getBookCoverUrl } from '../../utils/imageUtils';
+import { toCustomerStatus } from '../../constants/orderEnums';
 
 /**
  * Format date for display
@@ -36,7 +37,7 @@ const transformOrder = (apiOrder, locale = 'fr-FR') => {
   return {
     id: apiOrder.uniqueId || apiOrder.id,
     date: formatOrderDate(apiOrder.createdAt, locale),
-    status: apiOrder.status?.toLowerCase() || 'pending',
+    status: toCustomerStatus(apiOrder.status),
     total: apiOrder.totalAmount || 0,
     shippingCost: apiOrder.shippingCost || 0,
     items: apiOrder.orderItems?.map(item => {

@@ -12,6 +12,7 @@ import { fetchBookSuggestions } from '../../services/books.service';
 import { isAuthenticated, saveRedirectUrl } from '../../services/authService';
 import { useCart } from '../../contexts/CartContext';
 import { getUserOrders } from '../../services/order.service';
+import { toCustomerStatus } from '../../constants/orderEnums';
 
 const ACTIVE_ORDER_STATUSES = ['pending', 'confirmed', 'shipped'];
 
@@ -118,7 +119,7 @@ const Navbar = ({
             .then(response => {
                 const orders = response?.page?.content || [];
                 const count = orders.filter(o =>
-                    ACTIVE_ORDER_STATUSES.includes(o.status?.toLowerCase())
+                    ACTIVE_ORDER_STATUSES.includes(toCustomerStatus(o.status))
                 ).length;
                 setActiveOrdersCount(count);
             })

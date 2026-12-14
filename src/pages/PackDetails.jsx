@@ -13,6 +13,8 @@ import PackHeroImage from '../components/common/PackHeroImage';
 import PackLanding from '../components/packs/PackLanding';
 import StoryHero from '../components/packs/storybook/StoryHero';
 import StorybookLanding from '../components/packs/storybook/StorybookLanding';
+import EssaiPack from '../components/packs/essai/EssaiPack';
+import { paperStyle } from '../components/packs/essai/essaiTheme';
 import { getPackLanding } from '../data/packLandings';
 import { AD_ONLY_PACKS, isAdOnlyPack } from '../data/adOnlyPacks';
 import SeeMore from '../components/buttons/SeeMore';
@@ -312,6 +314,8 @@ const PackDetails = () => {
     const hero = landing?.hero;
     // A "bedtime story" page draws its own top and sections (components/packs/storybook)
     const storybook = landing?.look === 'conte' && hero;
+    // An author's pack page draws its own top, sections and book sheets (components/packs/essai)
+    const essai = landing?.look === 'essai';
     const title = plainText(pack.title);
     const pageTitle = landing?.seo?.title || `${title} | Esprit Livre`;
     const metaDescription = landing?.seo?.description
@@ -349,9 +353,19 @@ const PackDetails = () => {
 
             <div className="min-h-screen bg-white">
                 <Navbar />
-                <div className="h-20"></div>
+                <div className="h-20" style={essai ? paperStyle : undefined}></div>
 
-                {storybook ? (
+                {essai ? (
+                    <EssaiPack
+                        landing={landing}
+                        packBooks={pack.books}
+                        title={title}
+                        priceLabel={`${formatDA(pack.packPrice)} DA`}
+                        onAddToCart={handleAddThisPack}
+                        onBack={() => navigate(-1)}
+                        backLabel={t('aria.back')}
+                    />
+                ) : storybook ? (
                     <StoryHero
                         landing={landing}
                         title={title}
@@ -523,7 +537,7 @@ const PackDetails = () => {
                     />
                 )}
 
-                {landing && !storybook && (
+                {landing && !storybook && !essai && (
                     <PackLanding
                         landing={landing}
                         books={pack.books}

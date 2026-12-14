@@ -17,6 +17,14 @@ import premiersSagesse from '../assets/landing/pack-34/sagesse.webp';
 import premiersConfiance from '../assets/landing/pack-34/confiance.webp';
 import premiersSoir from '../assets/landing/pack-34/soir.webp';
 import premiersPackNuit from '../assets/landing/pack-34/pack-nuit.webp';
+// Pack 39 (Frantz Fanon): light copies of the 3 real covers, the portrait of the hook, the 3 pictures of the "mechanism"
+import fanonCoverPeau from '../assets/landing/pack-39/couverture-peau-noire.webp';
+import fanonCoverAnV from '../assets/landing/pack-39/couverture-an-v.webp';
+import fanonCoverDamnes from '../assets/landing/pack-39/couverture-damnes.webp';
+import fanonHook from '../assets/landing/pack-39/hook.webp';
+import fanonStep1 from '../assets/landing/pack-39/etape-1.webp';
+import fanonStep2 from '../assets/landing/pack-39/etape-2.webp';
+import fanonStep3 from '../assets/landing/pack-39/etape-3.webp';
 
 // "Classique" look: sand and ochre, Amiri for titles and the Arabic calligraphy
 const CLASSIQUE_THEME = {
@@ -65,6 +73,9 @@ const CONTE_THEME = {
 // - look: 'conte' draws the page as a bedtime story (components/packs/storybook) instead of PackLanding;
 //   it also uses packPhotoNight, values[].color and emotion.highlights
 // - stickyLabel: pack name shown in the sticky bar on phones
+// - look: 'essai' draws an author's pack (components/packs/essai): the real covers side by side at the top,
+//   a sheet per book when a cover is tapped (for books not sold alone), one block per book, "where to start";
+//   no reassurance block and no sticky bar. Uses covers (book id -> picture), images.hook, images.steps
 export const PACK_LANDINGS = {
     29: {
         images: { londres, bureau, lecture, cadeau },
@@ -699,6 +710,212 @@ export const PACK_LANDINGS = {
                 background: 'plain',
             },
             stickyCta: 'Order',
+        },
+    },
+    // Pack Frantz Fanon: his three books, what he really wrote, book by book. Its books are sold only in this pack.
+    39: {
+        look: 'essai',
+        covers: { 323: fanonCoverPeau, 324: fanonCoverAnV, 325: fanonCoverDamnes },
+        images: { hook: fanonHook, steps: [fanonStep1, fanonStep2, fanonStep3] },
+        fr: {
+            seo: {
+                title: 'Pack Frantz Fanon : ses 3 livres réunis | Esprit Livre',
+                description: 'Peau noire, masques blancs, L’An V de la révolution algérienne et Les Damnés de la terre : la pensée de Frantz Fanon, livre par livre, réunie dans un pack de 3 livres.',
+            },
+            hero: {
+                kicker: '3 livres · Éditions Talantikit',
+                priceNote: 'les 3 livres réunis',
+                cta: 'Commander le pack',
+                hint: 'Touchez une couverture pour découvrir le livre',
+            },
+            description: 'Né en Martinique, Frantz Fanon a choisi l’Algérie, l’a soignée, défendue et racontée, jusqu’à reposer aujourd’hui parmi les chouhada à Aïn Kerma. Ce pack réunit ses trois livres, qui retracent tout son chemin : la blessure du racisme dans *Peau noire, masques blancs*, la révolution vécue de l’intérieur dans *L’An V de la révolution algérienne*, puis son testament, *Les Damnés de la terre*. Deux d’entre eux ont été saisis en France à l’époque. Lus ensemble, ils forment le portrait complet d’un homme devenu algérien par conviction, et une page essentielle de notre histoire.',
+            hook: {
+                line1: 'Psychiatre, écrivain, révolutionnaire.',
+                line2: 'Voici ce que Fanon a vraiment écrit.',
+                imageAlt: 'Portrait de Frantz Fanon en papier découpé',
+            },
+            labels: {
+                does: 'Ce qu’il fait',
+                thinks: 'Ce qu’il pense',
+                more: 'Découvrir le livre',
+                exclusive: 'Exclusif au pack Frantz Fanon',
+                sheetCta: 'Commander le pack · les 3 livres',
+                previous: 'Précédent',
+                next: 'Suivant',
+                close: 'Fermer',
+                coverAlt: 'Couverture de {{title}}',
+                openBook: 'Voir la fiche du livre {{title}}',
+            },
+            books: [
+                {
+                    bookId: 323,
+                    year: '1952',
+                    kicker: 'Son premier livre',
+                    title: 'Peau noire, masques blancs',
+                    author: 'Frantz Fanon',
+                    publisher: 'Éditions Talantikit',
+                    does: 'Jeune psychiatre, il part de ses patients et de sa propre vie d’homme noir en France.',
+                    thinks: {
+                        text: 'Le racisme n’est pas une simple opinion, c’est un mécanisme. Celui qui est méprisé finit par se regarder avec les yeux de celui qui le méprise : il porte un « masque blanc ».',
+                    },
+                    mechanism: {
+                        title: 'Le mécanisme, en trois temps',
+                        steps: [
+                            { text: 'Un système domine.', alt: 'Une forteresse sombre domine trois petits personnages' },
+                            { text: 'Il fabrique le mépris pour se justifier.', alt: 'Des mains pointent du doigt un homme seul' },
+                            { text: 'Le dominé finit par se voir avec les yeux du dominant.', alt: 'Un homme voit un masque blanc dans son miroir' },
+                        ],
+                    },
+                    callout: { label: '1956', text: 'Il le redira à la Sorbonne : le racisme n’est pas un préjugé isolé, c’est un rouage du système colonial.' },
+                    sheet: 'Son premier livre, publié en 1952. Jeune psychiatre, Frantz Fanon y analyse ce que le racisme fait à l’esprit de celui qui le subit : la honte imposée, le désir de ressembler au dominant, le masque que l’on finit par porter. Il s’appuie sur sa propre expérience d’homme noir et sur son regard de médecin, et le livre n’a rien perdu de sa force. C’est l’ouvrage qui a fait connaître Fanon, et la meilleure porte d’entrée dans sa pensée.',
+                },
+                {
+                    bookId: 324,
+                    year: '1959',
+                    kicker: 'En pleine guerre',
+                    title: 'L’An V de la révolution algérienne',
+                    author: 'Frantz Fanon',
+                    publisher: 'Éditions Talantikit',
+                    does: 'Il observe la société algérienne en pleine guerre, de l’intérieur.',
+                    thinks: {
+                        lead: 'Une révolution change d’abord les gens.',
+                        points: [
+                            'La radio, qu’on rejetait comme l’outil du colon, devient la voix du peuple.',
+                            'La femme algérienne prend sa place dans la lutte.',
+                            'La famille se transforme.',
+                        ],
+                    },
+                    sheet: 'Écrit en 1959, la cinquième année de la guerre de libération, ce livre raconte la révolution algérienne de l’intérieur. Fanon montre comment le combat a transformé la société : la place des femmes dans la lutte, la radio devenue la voix du peuple, la famille, la médecine. Les autorités françaises l’ont fait saisir à l’époque. C’est un témoignage rare, celui d’un homme qui a vécu la révolution aux côtés des Algériens.',
+                },
+                {
+                    bookId: 325,
+                    year: '1961',
+                    kicker: 'Son dernier livre',
+                    title: 'Les Damnés de la terre',
+                    author: 'Frantz Fanon',
+                    publisher: 'Éditions Talantikit',
+                    does: 'Il l’écrit malade, contre la montre. Sartre accepte d’en écrire la préface après leur rencontre à Rome, en août 1961.',
+                    thinks: {
+                        points: [
+                            'La colonisation abîme les esprits : il le montre avec les cas de ses propres patients.',
+                            'L’indépendance ne suffit pas : il met en garde contre une élite qui prendrait simplement la place du colon.',
+                            'Les pays libérés doivent inventer leur propre voie au lieu de copier l’Europe.',
+                        ],
+                    },
+                    sheet: 'Son dernier livre, écrit contre la montre en 1961, alors que la maladie l’emportait. Fanon y met à nu la violence du système colonial, les blessures qu’il laisse dans les esprits et les pièges qui guettent les pays après l’indépendance. Saisi en France dès sa sortie, il est devenu l’un des livres les plus lus au monde sur la décolonisation. C’est son testament, et un texte essentiel pour comprendre notre histoire.',
+                },
+            ],
+            start: {
+                title: 'Par où commencer ?',
+                subtitle: 'Trois portes d’entrée, selon ce que vous cherchez.',
+                items: [
+                    { bookId: 323, verb: 'Comprendre', text: 'le mécanisme du racisme' },
+                    { bookId: 324, verb: 'Vivre', text: 'la révolution de l’intérieur' },
+                    { bookId: 325, verb: 'Lire', text: 'son testament' },
+                ],
+                finalLabel: 'Les trois livres réunis',
+                cta: 'Commander le pack',
+            },
+        },
+        en: {
+            seo: {
+                title: 'Frantz Fanon pack: his 3 books together | Esprit Livre',
+                description: 'Peau noire, masques blancs, L’An V de la révolution algérienne and Les Damnés de la terre: Frantz Fanon’s thought, book by book, together in a pack of 3 books.',
+            },
+            hero: {
+                kicker: '3 books · Éditions Talantikit',
+                priceNote: 'all 3 books together',
+                cta: 'Order the pack',
+                hint: 'Tap a cover to discover the book',
+            },
+            description: 'Born in Martinique, Frantz Fanon chose Algeria: he cared for it, defended it and told its story, and today he rests among the chouhada in Aïn Kerma. This pack brings together his three books, which trace his whole path: the wound of racism in *Peau noire, masques blancs*, the revolution lived from the inside in *L’An V de la révolution algérienne*, then his testament, *Les Damnés de la terre*. Two of them were seized in France at the time. Read together, they form the complete portrait of a man who became Algerian by conviction, and an essential page of our history.',
+            hook: {
+                line1: 'Psychiatrist, writer, revolutionary.',
+                line2: 'Here is what Fanon really wrote.',
+                imageAlt: 'Paper-cut portrait of Frantz Fanon',
+            },
+            labels: {
+                does: 'What he does',
+                thinks: 'What he thinks',
+                more: 'Discover the book',
+                exclusive: 'Only in the Frantz Fanon pack',
+                sheetCta: 'Order the pack · all 3 books',
+                previous: 'Previous',
+                next: 'Next',
+                close: 'Close',
+                coverAlt: 'Cover of {{title}}',
+                openBook: 'See the book {{title}}',
+            },
+            books: [
+                {
+                    bookId: 323,
+                    year: '1952',
+                    kicker: 'His first book',
+                    title: 'Peau noire, masques blancs',
+                    author: 'Frantz Fanon',
+                    publisher: 'Éditions Talantikit',
+                    does: 'A young psychiatrist, he starts from his patients and from his own life as a Black man in France.',
+                    thinks: {
+                        text: 'Racism is not just an opinion, it is a mechanism. The one who is despised ends up seeing himself through the eyes of the one who despises him: he wears a “white mask”.',
+                    },
+                    mechanism: {
+                        title: 'The mechanism, in three steps',
+                        steps: [
+                            { text: 'A system dominates.', alt: 'A dark fortress looms over three small figures' },
+                            { text: 'It manufactures contempt to justify itself.', alt: 'Hands point at a man standing alone' },
+                            { text: 'The dominated end up seeing themselves through the eyes of the dominant.', alt: 'A man sees a white mask in his mirror' },
+                        ],
+                    },
+                    callout: { label: '1956', text: 'He said it again at the Sorbonne: racism is not an isolated prejudice, it is a cog of the colonial system.' },
+                    sheet: 'His first book, published in 1952. A young psychiatrist, Frantz Fanon analyses what racism does to the mind of the one who suffers it: the shame imposed on him, the wish to look like the dominant, the mask one ends up wearing. He draws on his own experience as a Black man and on his eye as a doctor, and the book has lost none of its force. It is the work that made Fanon known, and the best way into his thought.',
+                },
+                {
+                    bookId: 324,
+                    year: '1959',
+                    kicker: 'In the middle of the war',
+                    title: 'L’An V de la révolution algérienne',
+                    author: 'Frantz Fanon',
+                    publisher: 'Éditions Talantikit',
+                    does: 'He observes Algerian society in the middle of the war, from the inside.',
+                    thinks: {
+                        lead: 'A revolution changes people first.',
+                        points: [
+                            'The radio, once rejected as the colonizer’s tool, becomes the voice of the people.',
+                            'The Algerian woman takes her place in the struggle.',
+                            'The family changes.',
+                        ],
+                    },
+                    sheet: 'Written in 1959, the fifth year of the war of liberation, this book tells the Algerian revolution from the inside. Fanon shows how the struggle changed society: the place of women in the fight, the radio become the voice of the people, the family, medicine. The French authorities had it seized at the time. It is a rare testimony, that of a man who lived the revolution alongside the Algerians.',
+                },
+                {
+                    bookId: 325,
+                    year: '1961',
+                    kicker: 'His last book',
+                    title: 'Les Damnés de la terre',
+                    author: 'Frantz Fanon',
+                    publisher: 'Éditions Talantikit',
+                    does: 'He wrote it while ill, racing against time. Sartre agreed to write its preface after they met in Rome, in August 1961.',
+                    thinks: {
+                        points: [
+                            'Colonization damages minds: he shows it with the cases of his own patients.',
+                            'Independence is not enough: he warns against an elite that would simply take the colonizer’s place.',
+                            'Liberated countries must invent their own path instead of copying Europe.',
+                        ],
+                    },
+                    sheet: 'His last book, written against the clock in 1961, as illness was taking him. Fanon lays bare the violence of the colonial system, the wounds it leaves in minds and the traps that await countries after independence. Seized in France as soon as it came out, it became one of the most widely read books in the world on decolonization. It is his testament, and an essential text for understanding our history.',
+                },
+            ],
+            start: {
+                title: 'Where to start?',
+                subtitle: 'Three ways in, depending on what you are looking for.',
+                items: [
+                    { bookId: 323, verb: 'Understand', text: 'the mechanism of racism' },
+                    { bookId: 324, verb: 'Live', text: 'the revolution from the inside' },
+                    { bookId: 325, verb: 'Read', text: 'his testament' },
+                ],
+                finalLabel: 'All three books together',
+                cta: 'Order the pack',
+            },
         },
     },
 };

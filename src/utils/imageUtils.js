@@ -68,20 +68,28 @@ export const rememberCoverVersions = (data) => {
   return data;
 };
 
+// Covers shown small (cards, cart, lists, pack pages) ask the API for a copy at most this wide:
+// about 40 KB instead of up to 240 KB, still sharp on phone screens. One width for the whole
+// site, so a cover downloaded once is reused from the browser cache on every page.
+export const SMALL_COVER_WIDTH = 400;
+
 /**
  * Get the full URL for a book cover image
  * @param {number|string} bookId - The book ID
+ * @param {'small'|'full'} [size='small'] - 'small' for covers shown small (the light copy),
+ *   'full' only where the cover is shown large (the book page)
  * @returns {string} The cover URL: stable until the book changes when its update time is known
  */
-export const getBookCoverUrl = (bookId) => {
+export const getBookCoverUrl = (bookId, size = 'small') => {
   if (!bookId) {
     return null;
   }
+  const width = size === 'full' ? '' : `w=${SMALL_COVER_WIDTH}&`;
   const version = coverVersions.get(String(bookId));
   if (version) {
-    return `${API_BASE_URL}/api/books/${bookId}/cover?v=${encodeURIComponent(version)}`;
+    return `${API_BASE_URL}/api/books/${bookId}/cover?${width}v=${encodeURIComponent(version)}`;
   }
-  return versionedImageUrl(`/api/books/${bookId}/cover`);
+  return `${API_BASE_URL}/api/books/${bookId}/cover?${width}t=${imageRequestVersion}`;
 };
 
 /**

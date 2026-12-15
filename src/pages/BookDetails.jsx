@@ -466,7 +466,8 @@ const BookDetails = () => {
 
         setSelectedBook({
             ...book,
-            coverImage: getBookCoverUrl(book.id)
+            // The large cover already shown on this page: reused from the browser cache
+            coverImage: getBookCoverUrl(book.id, 'full')
         });
         setPackBooks([]); // Clear pack books for regular books
         setShowCartPopup(true);
@@ -561,7 +562,7 @@ const BookDetails = () => {
                         <div className="flex justify-center mb-fluid-sm">
                             <div className="w-[200px] xs:w-[220px] aspect-[5/7] rounded-md shadow-[0px_5px_20px_0px_rgba(0,0,0,0.25)] overflow-hidden">
                                 <img
-                                    src={getBookCoverUrl(book.id)}
+                                    src={getBookCoverUrl(book.id, 'full')}
                                     alt={book.title}
                                     className="w-full h-full object-cover"
                                 />
@@ -685,7 +686,7 @@ const BookDetails = () => {
                                 <div className="flex-shrink-0 w-[240px] lg:w-[280px]">
                                     <div className="w-full aspect-[5/7] rounded-md shadow-[0px_5px_20px_0px_rgba(0,0,0,0.25)] overflow-hidden">
                                         <img
-                                            src={getBookCoverUrl(book.id)}
+                                            src={getBookCoverUrl(book.id, 'full')}
                                             alt={book.title}
                                             className="w-full h-full object-cover"
                                         />
@@ -1040,7 +1041,7 @@ const BookDetails = () => {
                         title: selectedBook.title,
                         author: selectedBook.author?.name || 'Unknown',
                         price: selectedBook.price,
-                        coverImage: getBookCoverUrl(selectedBook.id),
+                        coverImage: selectedBook.coverImage || getBookCoverUrl(selectedBook.id),
                         language: selectedBook.language,
                         description: selectedBook.description
                     }}

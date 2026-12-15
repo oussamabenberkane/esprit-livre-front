@@ -34,7 +34,7 @@ export default function EssaiHero({ landing, items, title, priceLabel, onAddToCa
                                             alt={fill(labels.coverAlt, { title: book.title })}
                                             width="360"
                                             height="580"
-                                            fetchPriority={i === 0 ? 'high' : 'auto'}
+                                            fetchPriority="high"
                                             decoding="async"
                                             className="block w-full aspect-[360/580] object-cover rounded-[3px] shadow-[0_10px_18px_-8px_rgba(29,26,23,0.55),0_2px_4px_rgba(29,26,23,0.18)] transition-transform duration-300 group-hover:-translate-y-1"
                                         />

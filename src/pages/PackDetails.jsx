@@ -128,8 +128,12 @@ const PackDetails = () => {
         return () => io.disconnect();
     }, [heroCtaEl]);
 
-    // A sales page is known from the URL: its main picture can start loading before the pack data
+    // A sales page is known from the URL: its main pictures can start loading before the pack data
     const earlyLanding = getPackLanding(id, i18n.language);
+    const earlyImages = [
+        earlyLanding?.packPhotoNight || earlyLanding?.packPhoto,
+        ...Object.values(earlyLanding?.covers || {}),
+    ].filter(Boolean);
 
     // Load the pack
     useEffect(() => {
@@ -164,7 +168,13 @@ const PackDetails = () => {
         let cancelled = false;
         setOtherPacks([]);
         setOtherBooks([]);
-        const covers = [pack.photoUrl, ...pack.books.map((b) => b.coverImage)].filter(Boolean);
+        // A sales page with its own light covers shows only those: waiting on the catalogue
+        // covers (about 0.8 MB for 3 books) would download pictures nobody sees, and on a slow
+        // connection they would hold back the covers at the top of the page
+        const landingCovers = getPackLanding(pack.id)?.covers;
+        const covers = landingCovers
+            ? Object.values(landingCovers)
+            : [pack.photoUrl, ...pack.books.map((b) => b.coverImage)].filter(Boolean);
         const coversReady = waitForImages(covers, ROWS_WAIT_MAX_MS);
 
         coversReady
@@ -269,9 +279,11 @@ const PackDetails = () => {
     if (loading) {
         return (
             <main className="w-full max-w-[100vw] overflow-x-hidden">
-                {(earlyLanding?.packPhotoNight || earlyLanding?.packPhoto) && (
+                {earlyImages.length > 0 && (
                     <Helmet>
-                        <link rel="preload" as="image" href={earlyLanding.packPhotoNight || earlyLanding.packPhoto} fetchPriority="high" />
+                        {earlyImages.map((src) => (
+                            <link key={src} rel="preload" as="image" href={src} fetchPriority="high" />
+                        ))}
                     </Helmet>
                 )}
                 <div className="min-h-screen bg-white">

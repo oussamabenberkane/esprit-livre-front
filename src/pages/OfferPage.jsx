@@ -144,7 +144,9 @@ const ChoiceCard = ({ theme, texts, pack, count, picked, onToggle, onOrder }) =>
                 <span className="font-bold text-[1.7rem] leading-none" style={{ color: theme.ink, fontFamily: theme.heading }}>
                     {formatDA(pack.packPrice)} DA
                 </span>
-                <span className="text-sm" style={{ color: theme.muted }}>{fill(texts.perBook, { price: formatDA(pack.packPrice / count) })}</span>
+                {texts.perBook && (
+                    <span className="text-sm" style={{ color: theme.muted }}>{fill(texts.perBook, { price: formatDA(pack.packPrice / count) })}</span>
+                )}
             </p>
             <p className="text-sm font-semibold mt-2" style={{ color: full ? theme.price : theme.body }} aria-live="polite">{status}</p>
             <button
@@ -254,11 +256,11 @@ const OfferPage = () => {
         goToOrderForm();
     };
 
-    // The pack beside the other offer: its price per book, and what it costs more
+    // The pack beside the other offer: its price per book (if the offer has that line), and what it costs more
     const otherPrice = book?.price ?? choicePack?.packPrice;
     const packNotes = [];
     if (pack && otherPrice) {
-        if (pack.books.length > 1) packNotes.push(fill(offer.pack.perBook, { price: formatDA(pack.packPrice / pack.books.length) }));
+        if (offer.pack.perBook && pack.books.length > 1) packNotes.push(fill(offer.pack.perBook, { price: formatDA(pack.packPrice / pack.books.length) }));
         if (pack.packPrice > otherPrice) packNotes.push(fill(offer.pack.extra, { diff: formatDA(pack.packPrice - otherPrice) }));
     }
 

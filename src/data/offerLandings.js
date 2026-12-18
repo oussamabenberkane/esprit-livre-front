@@ -81,7 +81,6 @@ const OFFER_LANDINGS = {
             choiceCard: {
                 label: '3 livres au choix',
                 detail: 'Touchez 3 couvertures pour les choisir.',
-                perBook: 'soit {{price}} DA le livre',
                 remainingOne: 'Choisissez encore 1 livre',
                 remainingMany: 'Choisissez encore {{n}} livres',
                 done: 'Vos 3 livres sont choisis',
@@ -92,7 +91,6 @@ const OFFER_LANDINGS = {
                 badge: 'Le meilleur prix par livre',
                 label: 'Les 6 livres',
                 detail: 'Toute la collection',
-                perBook: 'soit {{price}} DA le livre',
                 extra: 'Pour {{diff}} DA de plus, les 3 autres en plus.',
                 cta: 'Commander les 6 livres',
                 more: 'Voir les 6 livres',
